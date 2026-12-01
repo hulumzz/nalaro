@@ -18,7 +18,7 @@ export const products: Product[] = [
     description: "Susun riset, analisis data, dan tulis naskah akademik dengan bantuan AI.",
     focus: ["penelitian", "analisis data", "penulisan akademik", "AI research assistant"],
     status: "Live",
-    url: "https://ww.skripzy.id",
+    url: "https://skripzy.id/",
   },
   {
     number: "02", code: "N/02", slug: "class", category: "EDUCATION & LEARNING",
