@@ -178,6 +178,9 @@ try {
     assert.ok(firstView.bottom <= height + 1, `Hero must fit the first viewport at ${width}×${height}; bottom ${firstView.bottom}`);
     assert.equal(firstView.width, firstView.scrollWidth);
     const box = await globe.boundingBox();
+    const activeArt = await (await globeFrame.elementHandle()).contentFrame();
+    const innerBox = await activeArt.locator("canvas").boundingBox();
+    assert.ok(Math.abs(innerBox.width - box.width) < 2 && Math.abs(innerBox.height - box.height) < 2, "Live canvas fills its designed square");
     assert.ok(Math.abs(box.width - box.height) <= 1 && box.width >= 185, "Globe keeps a full, square canvas");
     if (width === 390 || width === 1366) await motion.screenshot({path:`artifacts/hero-globe-${width}.png`});
   }

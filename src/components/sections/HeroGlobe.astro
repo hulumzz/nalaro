@@ -48,9 +48,9 @@
 </script>
 <style>
 .hero-globe{position:relative;justify-self:center;width:min(100%,520px,65svh);aspect-ratio:1;min-width:0;margin:0}
-.hero-globe img,.hero-globe iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
-.hero-globe iframe{visibility:hidden;pointer-events:none}
-.hero-globe[data-globe-ready] iframe{visibility:visible}
+.hero-globe img,.hero-globe :global(iframe){position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.hero-globe :global(iframe){visibility:hidden;pointer-events:none}
+.hero-globe[data-globe-ready] :global(iframe){visibility:visible}
 .hero-globe[data-globe-ready] img{opacity:0}
 .hero-globe button:not([hidden]){position:absolute;z-index:1;right:0;bottom:0;display:grid;place-items:center;width:44px;height:44px;color:#b5b3ad;border-radius:4px}
 .hero-globe button:hover,.hero-globe button:focus-visible{color:#fff;background:#ffffff0c}
