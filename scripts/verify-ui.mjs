@@ -159,8 +159,8 @@ try {
   assert.equal(await count.innerText(), "00", "Changing scenario cancels the old timer");
   assert.match(await log.innerText(), /akses staf/);
   const clips = ["skripzy", "class", "enveely", "store", "process-order"];
-  for (const width of [320, 390, 1440]) {
-    await motion.setViewportSize({ width, height: 900 });
+  for (const width of [320, 390, 1366, 1440]) {
+    await motion.setViewportSize({ width, height: width === 1366 ? 768 : 900 });
     await motion.goto(origin);
     for (const clip of clips) {
       const url = `/motion/${clip}.html`;
@@ -173,19 +173,19 @@ try {
         for (let node = el; node && node !== fold; node = node.offsetParent) top += node.offsetTop;
         scrollTo({ top: top - (innerHeight - el.offsetHeight) / 2, behavior: "instant" });
       });
-      await motion.waitForTimeout(400); // Let the fold settle and visibility-based playback select a frame.
-      if (!(await preview.locator("iframe").count())) {
-        // On a two-column row the other preview may have been selected for autoplay.
-        const toggle = preview.getByRole("button", { name: /^Putar/ });
-        await toggle.click();
-      }
+      await preview.locator("iframe").waitFor({ timeout: 5000 });
       const embed = preview.locator("iframe");
       await embed.waitFor();
       const source = await embed.getAttribute("src");
       const inner = await (await embed.elementHandle()).contentFrame();
       assert.equal(source, url);
       assert.equal(await embed.getAttribute("sandbox"), "allow-scripts");
-      assert.equal(await motion.locator("[data-motion-src] iframe").count(), 1);
+      const pair = width > 760 && clip !== "process-order";
+      const running = await motion.locator("[data-motion-src] iframe").evaluateAll(frames => frames.map(frame => frame.getAttribute("src")));
+      assert.deepEqual(running, pair
+        ? (["skripzy", "class"].includes(clip) ? ["/motion/skripzy.html", "/motion/class.html"] : ["/motion/enveely.html", "/motion/store.html"])
+        : [url], "Autoplay runs exactly one visible row");
+      assert.equal(await preview.getByRole("link", { name: /ukuran penuh/i }).count(), 0);
       await inner.waitForFunction(() => typeof window.seek === "function");
       const view = await inner.evaluate(() => {
         const frame = document.getElementById("frame");
@@ -196,12 +196,27 @@ try {
       });
       assert.ok(Math.abs(view.w - view.viewportW) < 2 && Math.abs(view.h - view.viewportH) < 2, `${clip}: letterboxing or clipping at ${width}px`);
       assert.equal(view.rendered, true, clip + " renders its original animation");
-      assert.equal(await preview.locator("a").getAttribute("href"), url);
+      if (clip === "process-order" && width >= 1366) {
+        const box = await preview.locator("[data-motion-stage]").boundingBox();
+        assert.ok(box.height <= (width === 1366 ? 768 : 900) * .53);
+        assert.ok(box.y >= 0 && box.y + box.height <= (width === 1366 ? 768 : 900));
+        assert.equal(await motion.locator("#project-case-title").innerText(), "Kita bangun bersama");
+      }
+      if (clip === "class" && width !== 320) {
+        const stage = await preview.locator("[data-motion-stage]").boundingBox();
+        const matte = await preview.locator(".motion-preview-matte").boundingBox();
+        assert.ok(stage.x > matte.x + 6 && stage.width < matte.width - 12, "Product window has an inset");
+        await preview.locator("..").screenshot({ path: `artifacts/product-motion-${width}.png` });
+      }
       if (clip === "process-order" && width !== 320) {
         await preview.screenshot({ path: `artifacts/order-motion-${width}.png` });
       }
-      await preview.getByRole("button", { name: /^Hentikan/ }).click();
-      await embed.waitFor({ state: "detached" });
+      if (clip === "process-order") {
+        await preview.getByRole("button", { name: /^Hentikan/ }).click();
+        await embed.waitFor({ state: "detached" });
+        await preview.getByRole("button", { name: /^Putar/ }).click();
+        await embed.waitFor({ state: "visible" });
+      }
     }
   }
   assert.equal(await motion.locator("[data-case-demo]").count(), 0);
@@ -217,7 +232,7 @@ try {
   await motion.waitForFunction(() => getComputedStyle(document.querySelector(".fold-page")).position === "relative");
   assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "none");
   await interactive.close();
-  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts, and five full-frame original motions");
+  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts, five original motions, simultaneous desktop row playback, mobile single playback, inset product window and compact laptop process panel");
   assert.deepEqual(report.errors, []);
   await fs.writeFile("artifacts/ui-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

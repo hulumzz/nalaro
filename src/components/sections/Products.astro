@@ -16,12 +16,15 @@ function hasMotion(slug: string): slug is keyof typeof previews {
   <div class="container editorial-section">
     <h2 id="products-title">Produk Nalaro</h2>
     <div class="editorial-product-grid">
-      {products.filter(product => !product.isSlot).map(product => (
+      {products.filter(product => !product.isSlot).map((product, index) => (
         <article id={`product-${product.slug}`} class="editorial-product">
           <h3>{product.name}</h3>
           <p>{product.description}</p>
-          {hasMotion(product.slug) && <MotionPreview clip={product.slug} title={`preview ${product.name}`} alt={previews[product.slug]} class="editorial-product-frame" />}
-          {product.url && <a class="text-link" href={product.url} target="_blank" rel="noopener noreferrer">Buka {product.name}<Arrow direction="up-right" size={14} /></a>}
+          {hasMotion(product.slug) && (
+            <MotionPreview clip={product.slug} title={`preview ${product.name}`} alt={previews[product.slug]} class="editorial-product-frame" row={Math.floor(index / 2)}>
+              {product.url && <a class="text-link" href={product.url} target="_blank" rel="noopener noreferrer">Buka {product.name}<Arrow direction="up-right" size={14} /></a>}
+            </MotionPreview>
+          )}
         </article>
       ))}
     </div>
