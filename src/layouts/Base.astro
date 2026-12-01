@@ -12,6 +12,7 @@ const {
   description = site.description,
   noindex = false,
 } = Astro.props;
+const brandName = "Nalaro Digital";
 const cleanPath = Astro.url.pathname.replace(/\/+$/, "");
 const canonicalPath = cleanPath === "" ? "/" : cleanPath + "/";
 const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site).toString() : undefined;
@@ -23,7 +24,7 @@ const schemaGraph: Record<string, unknown>[] = [
   {
     "@type": "Organization",
     "@id": orgId,
-    name: "Nalaro Digital",
+    name: brandName,
     url: rootUrl,
     logo: { "@type": "ImageObject", url: new URL(site.logo, rootUrl).toString() },
     description: site.description,
@@ -33,7 +34,7 @@ const schemaGraph: Record<string, unknown>[] = [
   {
     "@type": "WebSite",
     "@id": websiteId,
-    name: "Nalaro Digital",
+    name: brandName,
     url: rootUrl,
     inLanguage: "id-ID",
     publisher: { "@id": orgId },
@@ -85,7 +86,7 @@ const schema = { "@context": "https://schema.org", "@graph": schemaGraph };
     <meta name="theme-color" content="#0B0C0A" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="Nalaro Digital" />
+    <meta name="author" content={brandName} />
     <meta name="robots" content={noindex || !Astro.site ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     {canonicalUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
@@ -99,7 +100,7 @@ const schema = { "@context": "https://schema.org", "@graph": schemaGraph };
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
-    <meta property="og:site_name" content={site.name} />
+    <meta property="og:site_name" content={brandName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
