@@ -1,8 +1,20 @@
 ---
-import { home, processSteps } from "../../data/home";
+const steps = [
+  ["Bahas pekerjaanmu", "Kita petakan siapa yang memakai sistem, tugas mereka, dan fitur yang perlu didahulukan."],
+  ["Coba prototipenya", "Kamu bisa mencoba alur utama sebelum kami menulis kode untuk versi lengkapnya."],
+  ["Uji bersama tim", "Kami siapkan versi uji. Tim kamu bisa mencobanya dengan contoh pekerjaan sehari-hari."],
+  ["Siapkan rilis", "Kami bantu menyiapkan akses, panduan singkat, dan daftar hal yang perlu dipantau setelah rilis."],
+];
 ---
-<section id="works" class="section container" aria-labelledby="process-title">
-  <div class="section-heading"><div><p class="eyebrow"><span class="section-number">03</span>{home.process.label}</p><h2 id="process-title" data-reveal>{home.process.title}</h2></div><p class="section-intro">{home.process.intro}</p></div>
-  <ol class="process-grid">{processSteps.map((step, i) => <li><div class="process-track"><span class="process-number">0{i + 1}</span><span class="mono">{step.label}</span><span class="process-arrow" aria-hidden="true">↗</span></div><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
-  <div class="case-note"><div><h3>{home.process.caseTitle}</h3><p>{home.process.caseText}</p></div><a href="#products" class="text-link">{home.process.caseLink}<span aria-hidden="true">↗</span></a></div>
+<section id="works" class="section-surface" aria-labelledby="process-title">
+  <div class="container editorial-section">
+    <h2 id="process-title">Cara kami mengerjakan proyek</h2>
+    <ol class="editorial-steps">
+      {steps.map(([title, text], i) => <li><span aria-hidden="true">{i + 1}.</span><div><h3>{title}</h3><p>{text}</p></div></li>)}
+    </ol>
+    <details class="editorial-example">
+      <summary>Contoh: menata riwayat pelanggan<span aria-hidden="true">+</span></summary>
+      <p>Misalnya, riwayat pelanggan masih tersebar di chat. Kami akan mulai dengan prototipe yang menyatukan kontak, catatan percakapan, dan jadwal tindak lanjut. Tim kamu bisa mencoba alurnya sebelum diputuskan bagaimana data lama dipindah.</p>
+    </details>
+  </div>
 </section>

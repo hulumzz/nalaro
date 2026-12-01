@@ -20,9 +20,11 @@ for (const [route, filename] of canonicalRoutes) {
   console.log("SEO OK:", route);
 }
 const homepage = await read("index.html");
-for (const value of ["https://store.nalaro.digital", "https://class.nalaro.digital", "business@nalaro.digital", "BETTER"]) {
+for (const value of ["https://store.nalaro.digital", "https://class.nalaro.digital", "business@nalaro.digital", "kerja sehari-hari", "https://skripzy.id/"]) {
   assert.ok(homepage.includes(value), "Missing home content: " + value);
 }
+assert.equal((homepage.match(/href="https:\/\/skripzy\.id\/"/g) || []).length, 2);
+assert.ok(!homepage.includes("ww.skripzy.id"), "Obsolete Skripzy link");
 assert.equal((homepage.match(/<h1(?:\s|>)/g) || []).length, 1, "Home must have one H1");
 const sitemap = await read("sitemap.xml");
 const robots = await read("robots.txt");
