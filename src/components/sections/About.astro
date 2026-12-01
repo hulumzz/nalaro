@@ -1,11 +1,20 @@
 ---
-import { home, studioPrinciples } from "../../data/home";
-import { site } from "../../data/site";
+import Arrow from "../glyph/Arrow.astro";
+const questions = [
+  ["Apa saja produk Nalaro?", "Skripzy Workspace untuk riset, Nalaro Class untuk pembelajaran, Enveely untuk undangan digital, dan Nalaro Store untuk mengelola toko online."],
+  ["Apa yang bisa dibuat bersama Nalaro?", "Mulai dari landing page atau website bisnis sampai aplikasi operasional, dashboard, dan integrasi dengan alat yang sudah kamu pakai."],
+  ["Berapa biaya pembuatan website atau aplikasi?", "Biaya mengikuti jumlah halaman, fitur, dan integrasi yang diperlukan. Setelah memahami kebutuhanmu, kami bisa memberi perkiraan biaya sebelum pengerjaan."],
+];
 ---
-<section id="about" class="section container" aria-labelledby="about-title">
-  <p class="eyebrow"><span class="section-number">04</span>{home.about.label}</p>
-  <div class="about-grid"><div class="about-statement"><h2 id="about-title" data-reveal>{home.about.title}</h2><div class="about-text"><p>{home.about.text}</p><p>{home.about.detail}</p></div></div>
-    <div class="studio-signature"><div class="signature-top mono"><span>NALARO STUDIO</span><span>↗</span></div><img src={site.logo} alt="Logo Nalaro" width="160" height="160" loading="lazy" /><p>{site.closing}</p><span class="signature-bottom mono">DIGITAL PRODUCT STUDIO</span></div>
+<section id="about" class="container editorial-section editorial-split editorial-about" aria-labelledby="about-title">
+  <div class="editorial-about-intro">
+    <h2 id="about-title">Tentang Nalaro</h2>
+    <p>Kami mengembangkan produk Nalaro sekaligus mengerjakan website dan aplikasi untuk bisnis, sekolah, dan komunitas. Selama proyek berjalan, kamu berdiskusi langsung dengan tim yang mengerjakan desain dan kodenya.</p>
   </div>
-  <div class="principles">{studioPrinciples.map((principle, i) => <div><span class="mono orange">0{i + 1}</span><h3>{principle.title}</h3><p>{principle.text}</p></div>)}</div>
+  <div class="editorial-faq">
+    {questions.map(([question, answer]) => (
+      <details name="nalaro-faq"><summary>{question}<span aria-hidden="true"></span></summary><p>{answer}</p></details>
+    ))}
+    <a href="/faq/" class="text-link">Lihat FAQ lengkap<Arrow direction="up-right" size={14} /></a>
+  </div>
 </section>

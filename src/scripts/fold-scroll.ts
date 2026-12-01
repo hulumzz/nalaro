@@ -42,6 +42,7 @@ export function initFoldScroll() {
     if (document.hidden) return;
     if (needsMeasure) measure();
     const y = scrollY;
+    const compact = matchMedia("(max-width: 760px)").matches;
     let active = pages[0];
     pages.forEach((entry, index) => {
       const next = pages[index + 1];
@@ -49,8 +50,8 @@ export function initFoldScroll() {
       const progress = reduced.matches ? 0 : raw * raw * (3 - 2 * raw);
       if (Math.abs(progress - entry.progress) > 0.0001) {
         entry.progress = progress;
-        entry.sheet.style.transform = progress === 0 ? "" : `perspective(1800px) translate3d(0,${-8 * progress}px,0) rotateX(${3 * progress}deg) scale(${1 - 0.035 * progress})`;
-        entry.shade.style.opacity = `${progress * 0.64}`;
+        entry.sheet.style.transform = progress === 0 ? "" : `perspective(1800px) translate3d(0,${-(compact ? 3 : 8) * progress}px,0) rotateX(${(compact ? 1.5 : 3) * progress}deg) scale(${1 - (compact ? 0.014 : 0.035) * progress})`;
+        entry.shade.style.opacity = `${progress * (compact ? 0.38 : 0.58)}`;
         entry.page.classList.toggle("is-folding", progress > 0 && progress < 1);
         const covered = progress >= 1;
         if (entry.covered !== covered) {
@@ -85,12 +86,13 @@ export function initFoldScroll() {
 
   function positionFor(target: HTMLElement, entry: typeof pages[number]) {
     const content = target === entry.section
-      ? target.querySelector<HTMLElement>(".eyebrow, .section-heading, .solutions-intro") || target
+      ? target.querySelector<HTMLElement>("h1, h2") || target
       : target;
     const offset = offsetWithin(content, entry.page);
     // Short pages pin below the header before their centered content can reach 32px.
     // Stop at the pin position so navigation never lands in the next fold.
-    const within = reduced.matches ? offset - 32 : Math.min(offset - 32, Math.max(0, entry.height - viewport + headerHeight));
+    const flows = reduced.matches || entry.page.classList.contains("fold-flow");
+    const within = flows ? offset - 32 : Math.min(offset - 32, Math.max(0, entry.height - viewport + headerHeight));
     return Math.max(0, entry.top + within - headerHeight);
   }
 
@@ -113,7 +115,7 @@ export function initFoldScroll() {
   // Reveal a covered sticky page when keyboard focus returns to one of its controls.
   document.addEventListener("focusin", event => {
     const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
+    if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
     const entry = pages.find(({ page }) => page.contains(target));
     if (!entry || entry.progress <= 0) return;
     measure();

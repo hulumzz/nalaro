@@ -2,8 +2,8 @@ const configured = (value: string | undefined) => value?.trim() || "";
 export const site = {
   name: "Nalaro",
   tagline: "Digital Product Studio",
-  headline: "We build better digital products.",
-  subheadline: "Produk untuk riset, kelas, toko online, dan undangan. Kami juga membuat website serta aplikasi sesuai kebutuhanmu.",
+  headline: "Solusi digital untuk bisnismu.",
+  subheadline: "Kami membuat website untuk usaha, aplikasi untuk tim, dan sistem untuk pekerjaan yang masih ditangani manual.",
   description: "Nalaro Digital membangun Produk SaaS, AI untuk riset, Platform Pendidikan, Toko Online, Undangan Digital dan Layanan Custom Web App sesuai kebutuhan pelanggan.",
   closing: "Build better experiences.",
   domain: configured(import.meta.env.PUBLIC_SITE_URL) || "https://nalaro.digital",
@@ -12,7 +12,7 @@ export const site = {
   social: { instagram: "", linkedin: "", github: "" },
   logo: "/brand/nalaro.png",
   founded: "", location: "",
-  ctaPrimary: "Jelajahi produk",
+  ctaPrimary: "Lihat produk",
   ctaSecondary: "Bahas proyek",
 };
 export const nav = [

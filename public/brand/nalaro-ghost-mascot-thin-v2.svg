@@ -74,6 +74,10 @@
         0%,5.71%,10.71%,31.43%,37.14%,61.43%,67.14%,71.43%{ transform: scaleY(1); }
         9%,14%,45%,51%,87%,93%{ transform: scaleY(.08); }
       }
+      @media (prefers-reduced-motion: reduce){
+        *{ animation: none !important; }
+        .face-front{ opacity: 1; }
+      }
     </style>
   </defs>
 

@@ -27,11 +27,19 @@ try {
     // Verify the viewport cannot be panned horizontally, even on touch-sized layouts.
     await page.evaluate(() => window.scrollTo({ left: 1000, top: 0, behavior: "instant" }));
     assert.equal(await page.evaluate(() => window.scrollX), 0, "Horizontal panning at " + width);
-    assert.equal(await page.locator("#hero-word").innerText(), "BETTER");
+    assert.equal(await page.locator("#hero-title").innerText().then(text => text.replace(/\s+/g, " ")), "Solusi digital untuk bisnismu.");
     assert.equal(measurements.h1, 1);
     assert.deepEqual(measurements.brokenImages, []);
     assert.deepEqual(measurements.badAnchors, []);
     report.widths.push(measurements);
+    for (const picture of await page.locator(".editorial-product-frame img").all()) {
+      await picture.scrollIntoViewIfNeeded();
+      await picture.evaluate(image => image.decode());
+    }
+    if (width === 390) {
+      assert.ok(await page.locator("#products-title").evaluate(el => el.getBoundingClientRect().top + scrollY < 820), "Product heading should fit in the initial mobile viewport");
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     if ([390, 1440].includes(width)) {
       await page.screenshot({ path: "artifacts/home-" + width + ".png", fullPage: true });
       if (width === 1440) await page.screenshot({ path: "artifacts/hero-desktop.png" });
@@ -43,38 +51,19 @@ try {
   }
   report.checks.push("No horizontal panning, responsive layout, images, anchors and axe at desktop/mobile");
 
-  // Verify animation differs by breakpoint and rotates through the full reel.
-  const motionPreview = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
-  const motionPage = await motionPreview.newPage();
-  await motionPage.goto(origin, { waitUntil: "networkidle" });
-  assert.equal(await motionPage.locator("#hero-ghost").evaluate(el => getComputedStyle(el).animationName), "ghost-mobile-route");
-  const ctaHeight = await motionPage.locator(".hero-actions .button-primary").evaluate(el => el.getBoundingClientRect().height);
-  assert.ok(ctaHeight >= 44 && ctaHeight <= 48, "Mobile primary CTA height: " + ctaHeight);
-  await motionPage.waitForFunction(() => document.querySelector("#hero-word")?.textContent === "BEST", undefined, { timeout: 7500 });
-  assert.equal(await motionPage.locator(".hero-word-slot").count(), 1);
-  assert.equal(await motionPage.evaluate(() => document.documentElement.scrollWidth), 390);
-  await motionPage.setViewportSize({ width: 1440, height: 900 });
-  await motionPage.goto(origin);
-  assert.equal(await motionPage.locator("#hero-ghost").evaluate(el => getComputedStyle(el).animationName), "ghost-flight");
-  await motionPreview.close();
-  report.checks.push("Mobile route, compact CTA, 2.6s rotating reel and desktop flight");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin);
   for (const link of await page.locator(".desktop-nav a").all()) {
     const href = await link.getAttribute("href");
-    assert.ok(href);
     const id = new URL(href, origin).hash.slice(1);
     await link.click();
-    const spacing = await page.evaluate((sectionId) => {
-      const header = document.querySelector(".site-header");
-      const section = document.getElementById(sectionId);
-      const firstContent = section?.querySelector(".eyebrow, .section-heading, .solutions-intro");
-      if (!header || !section || !firstContent) return Number.NaN;
-      return Math.round(firstContent.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+    await page.waitForFunction(sectionId => {
+      const heading = document.querySelector("#" + sectionId + " h2");
+      return heading.getBoundingClientRect().top >= document.querySelector(".site-header").getBoundingClientRect().bottom - 1
+        && heading.getBoundingClientRect().bottom < innerHeight;
     }, id);
-    assert.ok(spacing >= 28 && spacing <= 36, `Navigation spacing for ${id}: ${spacing}px`);
   }
-  report.checks.push("Desktop navigation positions each section 32px below the header");
+  report.checks.push("Sticky header does not cover desktop section headings");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin);
   await page.getByRole("button", { name: "Menu" }).click();
@@ -86,31 +75,33 @@ try {
   await page.locator("#mobile-nav").getByRole("link", { name: /Solusi/ }).click();
   assert.equal(await page.locator("#mobile-nav").isVisible(), false);
   report.checks.push("Mobile menu, Escape, anchor navigation");
-  await page.locator(".product-details summary").first().click();
-  assert.equal(await page.locator(".product-details").first().getAttribute("open"), "");
-  await page.locator(".solution-item summary").nth(2).click();
-  assert.equal(await page.locator(".solution-item[open]").count(), 1);
-  await page.locator('[data-scenario="1"]').click();
-  assert.equal(await page.locator("[data-endpoint]").innerText(), "learning-workspace");
-  assert.equal(await page.locator("[data-build-status]").innerText(), "Siap digunakan");
-  report.checks.push("Native disclosures and reduced-motion scenario switch");
-  await page.getByRole("button", { name: "Kirim lewat email" }).click();
+  assert.equal(await page.locator(".flow-steps > li").count(), 4);
+  const faq = page.locator(".editorial-faq");
+  assert.equal(await faq.locator("details").count(), 3);
+  await faq.locator("summary").first().click();
+  assert.equal(await faq.locator("details[open]").count(), 1);
+  assert.equal(await faq.getByRole("link", { name: "Lihat FAQ lengkap" }).getAttribute("href"), "/faq/");
+  assert.equal(await page.locator(".editorial-hero .button-primary").getAttribute("href"), "#contact");
+  assert.equal(await page.locator('.editorial-product a[href="https://skripzy.id/"]').count(), 1);
+  assert.equal(await page.locator('.footer-products a[href="https://skripzy.id/"]').count(), 1);
+  report.checks.push("Product links, service CTA, and three FAQ disclosures");
+  await page.getByRole("button", { name: "Buka email" }).click();
   assert.equal(await page.locator("#name-error").isVisible(), true);
   await page.locator("#contact-name").fill("   ");
   await page.locator("#contact-message").fill("   ");
-  await page.getByRole("button", { name: "Kirim lewat WhatsApp" }).click();
+  await page.getByRole("button", { name: "Buka WhatsApp" }).click();
   assert.equal(await page.locator("#message-error").isVisible(), true);
   await page.locator("#contact-name").fill("Uji Nalaro");
   await page.locator("#contact-message").fill("Butuh aplikasi untuk tim & laporan.");
   await page.evaluate(() => { window.open = (url) => { window.__testOpenedUrl = String(url); return null; }; });
-  await page.getByRole("button", { name: "Kirim lewat WhatsApp" }).click();
+  await page.getByRole("button", { name: "Buka WhatsApp" }).click();
   const url = new URL(await page.evaluate(() => window.__testOpenedUrl));
   assert.equal(url.origin + url.pathname, "https://wa.me/6285771298582");
   assert.ok(url.searchParams.get("text").includes("Butuh aplikasi untuk tim & laporan."));
   // Capture email navigation before the browser can invoke an external app.
   const channels = page.locator(".contact-links a");
   assert.equal(await channels.count(), 3);
-  assert.equal(await channels.locator("svg").count(), 3, "Email, WhatsApp, form links each need an SVG icon");
+  assert.equal(await channels.locator(".contact-link-icon svg").count(), 3, "Email, WhatsApp, form links each need an SVG icon");
   assert.ok(await page.locator('.contact-links a[href^="https://wa.me/"]').count() > 0);
   assert.equal(await page.locator('.contact-links a[href="https://order.nalaro.digital/form/"]').count(), 1);
   const mailto = await page.locator('.contact-links a[href^="mailto:"]').getAttribute("href");
@@ -134,43 +125,145 @@ try {
   const noJs = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
   const staticPage = await noJs.newPage();
   await staticPage.goto(origin);
-  assert.ok((await staticPage.locator("[data-client]").innerText()).includes("Data pelanggan"));
-  assert.equal(await staticPage.locator(".event-list li").count(), 8);
-  await staticPage.locator(".solution-item summary").nth(1).click();
-  assert.equal(await staticPage.locator(".solution-item").nth(1).getAttribute("open"), "");
-  report.checks.push("Readable no-JavaScript content and native accordion");
-  const motion = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: "no-preference" });
-  const animatedPage = await motion.newPage();
-  animatedPage.on("pageerror", error => report.errors.push(error.message));
-  await animatedPage.goto(origin, { waitUntil: "networkidle" });
-  await animatedPage.locator("[data-pause]").click();
-  const pausedText = await animatedPage.locator("[data-client]").innerText();
-  await animatedPage.waitForTimeout(300);
-  assert.equal(await animatedPage.locator("[data-client]").innerText(), pausedText);
-  await animatedPage.locator('[data-scenario="1"]').click();
-  await animatedPage.locator('[data-scenario="2"]').click();
-  await animatedPage.waitForFunction(() => {
-    const tag = document.querySelector(".event-tag");
-    const typed = tag?.firstElementChild?.textContent || "";
-    return typed.length > 0 && typed.length < (tag?.getAttribute("data-full-text")?.length || 0);
-  });
-  await animatedPage.waitForFunction(() => {
-    const text = document.querySelector(".event-message");
-    const typed = text?.firstElementChild?.textContent || "";
-    return typed.length > 0 && typed.length < (text?.getAttribute("data-full-text")?.length || 0);
-  });
-  await animatedPage.waitForFunction(() => document.querySelector("[data-build-status]")?.textContent === "Siap digunakan", undefined, { timeout: 20000 });
-  assert.equal(await animatedPage.locator("[data-endpoint]").innerText(), "business-workspace");
-  assert.equal(await animatedPage.locator("[data-event-count]").innerText(), "8 / 8");
-  assert.equal(await animatedPage.locator("[data-replay]").count(), 0);
-  const idleStarted = Date.now();
-  await animatedPage.waitForFunction(() => document.querySelector("[data-event-count]")?.textContent === "0 / 8", undefined, { timeout: 8000 });
-  assert.ok(Date.now() - idleStarted >= 3000, "Completed build must remain visible before looping");
-  assert.equal(await animatedPage.locator("[data-endpoint]").innerText(), "business-workspace");
-  await animatedPage.emulateMedia({ reducedMotion: "reduce" });
-  await animatedPage.waitForFunction(() => document.querySelector("[data-build-status]")?.textContent === "Siap digunakan");
-  assert.equal(await animatedPage.locator("[data-build-status]").innerText(), "Siap digunakan");
-  report.checks.push("Typed event labels/messages, pause, rapid switching, 4.5-second idle, automatic loop, reduced-motion changes");
+  assert.equal(await staticPage.locator(".editorial-product").count(), 4);
+  await staticPage.locator(".editorial-faq summary").first().click();
+  assert.equal(await staticPage.locator(".editorial-faq details[open]").count(), 1);
+  assert.equal(await staticPage.locator("[data-motion-stage] > img").count(), 5);
+  const staticFlow = staticPage.locator("[data-project-flow]");
+  assert.equal(await staticFlow.locator("[data-flow-pane]:visible").count(), 1);
+  assert.match(await staticFlow.locator("[data-flow-pane]:visible").innerText(), /Catatan pesanan/);
+  for (const [step, expected] of [["Coba prototipe","Daftar pesanan"],["Uji bersama","Akses staf sudah diuji"],["Rilis","Dasbor pesanan siap"]]) {
+    await staticFlow.locator("label").filter({ hasText: step }).click();
+    assert.equal(await staticFlow.locator("[data-flow-pane]:visible").count(), 1);
+    assert.match(await staticFlow.locator("[data-flow-pane]:visible").innerText(), new RegExp(expected));
+  }
+  const first = staticFlow.getByRole("radio", { name: /Bahas kebutuhan/ });
+  await first.focus();
+  await staticPage.keyboard.press("ArrowRight");
+  assert.equal(await staticFlow.getByRole("radio", { name: /Coba prototipe/ }).isChecked(), true);
+  assert.equal(await staticFlow.locator("[data-flow-pane]:visible").evaluate(el => getComputedStyle(el).animationName), "none");
+  for (const width of [390, 1440]) {
+    await staticPage.setViewportSize({ width, height: 900 });
+    await staticFlow.screenshot({ path: `artifacts/project-flow-${width}.png` });
+  }
+  report.checks.push("CLI project flow: all four screens work without JavaScript, keyboard selection and reduced motion");
+  assert.equal(await page.locator("[data-motion-src] iframe").count(), 0, "Reduced motion keeps still frames");
+  assert.equal(await page.locator("[data-motion-toggle]:visible").count(), 0);
+  report.checks.push("Catalogue and native project disclosure without JavaScript");
+  const interactive = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+  const motion = await interactive.newPage();
+  motion.on("pageerror", error => report.errors.push(error.message));
+  await motion.goto(origin);
+  assert.equal(await motion.locator("[data-studio-demo]").count(), 0);
+  const globe = motion.locator("[data-hero-globe]");
+  const canvas = globe.locator("canvas");
+  await canvas.waitFor({ state: "visible" });
+  assert.equal(await globe.locator("iframe").count(), 0);
+  const pixels = () => canvas.evaluate(cv => cv.toDataURL());
+  const firstFrame = await pixels();
+  await motion.waitForTimeout(350);
+  assert.notEqual(await pixels(), firstFrame, "Globe particles move");
+  await motion.waitForFunction(() => document.querySelector("[data-hero-globe] canvas").dataset.shape === "monitor", null, { timeout: 7000 });
+  await motion.waitForFunction(() => document.querySelector("[data-hero-globe] canvas").dataset.shape === "logo", null, { timeout: 7000 });
+  await globe.getByRole("button", { name: "Hentikan animasi globe" }).click();
+  assert.equal(await canvas.isVisible(), false);
+  const stoppedFrame = await pixels();
+  await motion.waitForTimeout(250);
+  assert.equal(await pixels(), stoppedFrame, "Stopping releases the animation loop");
+  await globe.getByRole("button", { name: "Putar animasi globe" }).click();
+  await canvas.waitFor({ state: "visible" });
+  for (const [width, height] of [[320,568],[360,640],[390,844],[430,932],[1366,768],[1440,900]]) {
+    await motion.setViewportSize({width,height});
+    await motion.goto(origin);
+    await canvas.waitFor({state:"visible"});
+    const firstView = await motion.locator("#index").evaluate(el => ({ bottom: el.getBoundingClientRect().bottom, width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    assert.ok(firstView.bottom <= height + 1, `Hero must fit the first viewport at ${width}×${height}; bottom ${firstView.bottom}`);
+    assert.equal(firstView.width, firstView.scrollWidth);
+    const box = await globe.boundingBox();
+    const innerBox = await canvas.boundingBox();
+    assert.ok(Math.abs(innerBox.width - box.width) < 2 && Math.abs(innerBox.height - box.height) < 2, "Live canvas fills its designed square");
+    assert.ok(Math.abs(box.width - box.height) <= 1 && box.width >= 185, "Globe keeps a full, square canvas");
+    if (width === 390 || width === 1366) await motion.screenshot({path:`artifacts/hero-globe-${width}.png`});
+  }
+  assert.equal(await page.locator("[data-hero-globe] canvas").isVisible(), false);
+  assert.equal(await page.locator("[data-globe-control]").isVisible(), false);
+  await staticPage.locator("[data-hero-globe] img").evaluate(img => img.decode());
+  report.checks.push("Globe to monitor to logo, stop/restart, still frame without JS or motion, and first viewport fit");
+  const clips = ["skripzy", "class", "enveely", "store", "process-order"];
+  for (const width of [320, 390, 1366, 1440]) {
+    await motion.setViewportSize({ width, height: width === 1366 ? 768 : 900 });
+    await motion.goto(origin);
+    for (const clip of clips) {
+      const url = `/motion/${clip}.html`;
+      const preview = motion.locator(`[data-motion-src="${url}"]`);
+      await preview.evaluate(el => {
+        const main = el.closest("main");
+        const fold = el.closest("[data-fold-page]");
+        let top = main.getBoundingClientRect().top + scrollY;
+        for (let node = fold.previousElementSibling; node; node = node.previousElementSibling) top += node.offsetHeight;
+        for (let node = el; node && node !== fold; node = node.offsetParent) top += node.offsetTop;
+        scrollTo({ top: top - (innerHeight - el.offsetHeight) / 2, behavior: "instant" });
+      });
+      await preview.locator("iframe").waitFor({ timeout: 5000 });
+      const embed = preview.locator("iframe");
+      await embed.waitFor();
+      const source = await embed.getAttribute("src");
+      const inner = await (await embed.elementHandle()).contentFrame();
+      assert.equal(source, url);
+      assert.equal(await embed.getAttribute("sandbox"), "allow-scripts");
+      const pair = width > 760 && clip !== "process-order";
+      const running = await motion.locator("[data-motion-src] iframe").evaluateAll(frames => frames.map(frame => frame.getAttribute("src")));
+      assert.deepEqual(running, pair
+        ? (["skripzy", "class"].includes(clip) ? ["/motion/skripzy.html", "/motion/class.html"] : ["/motion/enveely.html", "/motion/store.html"])
+        : [url], "Autoplay runs exactly one visible row");
+      assert.equal(await preview.getByRole("link", { name: /ukuran penuh/i }).count(), 0);
+      await inner.waitForFunction(() => typeof window.seek === "function");
+      const view = await inner.evaluate(() => {
+        const frame = document.getElementById("frame");
+        const before = document.getElementById("world").style.transform;
+        window.seek(23);
+        const rect = frame.getBoundingClientRect();
+        return { w: rect.width, h: rect.height, viewportW: innerWidth, viewportH: innerHeight, rendered: before !== document.getElementById("world").style.transform };
+      });
+      assert.ok(Math.abs(view.w - view.viewportW) < 2 && Math.abs(view.h - view.viewportH) < 2, `${clip}: letterboxing or clipping at ${width}px`);
+      assert.equal(view.rendered, true, clip + " renders its original animation");
+      if (clip === "process-order" && width >= 1366) {
+        const box = await preview.locator("[data-motion-stage]").boundingBox();
+        assert.ok(box.height <= (width === 1366 ? 768 : 900) * .53);
+        assert.ok(box.y >= 0 && box.y + box.height <= (width === 1366 ? 768 : 900));
+        assert.equal(await motion.locator("#project-case-title").innerText(), "Kita bangun bersama");
+      }
+      if (clip === "class" && width !== 320) {
+        const stage = await preview.locator("[data-motion-stage]").boundingBox();
+        const matte = await preview.locator(".motion-preview-matte").boundingBox();
+        assert.ok(stage.x > matte.x + 6 && stage.width < matte.width - 12, "Product window has an inset");
+        await preview.locator("..").screenshot({ path: `artifacts/product-motion-${width}.png` });
+      }
+      if (clip === "process-order" && width !== 320) {
+        await preview.screenshot({ path: `artifacts/order-motion-${width}.png` });
+      }
+      if (clip === "process-order") {
+        await preview.getByRole("button", { name: /^Hentikan/ }).click();
+        await embed.waitFor({ state: "detached" });
+        await preview.getByRole("button", { name: /^Putar/ }).click();
+        await embed.waitFor({ state: "visible" });
+      }
+    }
+  }
+  assert.equal(await motion.locator("[data-case-demo]").count(), 0);
+  await motion.evaluate(() => window.scrollTo(0, 0));
+  assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "nalaro-flight");
+  assert.equal(await motion.locator(".editorial-footer-mark img").count(), 1);
+  await motion.waitForFunction(() => document.querySelectorAll(".is-fold-ready .fold-page").length === 6);
+  await motion.setViewportSize({ width: 1440, height: 900 });
+  await motion.goto(origin);
+  await motion.evaluate(() => window.scrollTo(0, 240));
+  await motion.waitForFunction(() => document.querySelector(".is-folding .fold-sheet")?.style.transform.includes("rotateX"));
+  await motion.emulateMedia({ reducedMotion: "reduce" });
+  await motion.waitForFunction(() => getComputedStyle(document.querySelector(".fold-page")).position === "relative");
+  assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "none");
+  await interactive.close();
+  report.checks.push("Fold motion and reduced motion, both Ghosts, five original motions, simultaneous desktop row playback, mobile single playback, inset product window and compact laptop process panel");
   assert.deepEqual(report.errors, []);
   await fs.writeFile("artifacts/ui-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

@@ -97,6 +97,10 @@
         19%,39%{ transform: translateX(-5px) translateY(1px); }
         60%,81%{ transform: translateX(5px) translateY(1px); }
       }
+      @media (prefers-reduced-motion: reduce){
+        *{ animation: none !important; }
+        .face-front{ opacity: 1; }
+      }
     </style>
   </defs>
 

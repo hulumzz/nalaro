@@ -1,4 +1,5 @@
 ---
+import Arrow from "../glyph/Arrow.astro";
 import { site, nav } from "../../data/site";
 ---
 <header class="site-header">
@@ -10,12 +11,12 @@ import { site, nav } from "../../data/site";
     <nav class="desktop-nav" aria-label="Navigasi utama">
       {nav.map(item => <a href={`/#${item.id}`}>{item.label}</a>)}
     </nav>
-    <a class="header-contact" href="/#contact">Mari ngobrol <span aria-hidden="true">↗</span></a>
+    <a class="header-contact" href="/#contact">Mari ngobrol <Arrow direction="up-right" size={15} /></a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav">Menu <span aria-hidden="true">+</span></button>
   </div>
   <nav id="mobile-nav" class="mobile-nav container" aria-label="Navigasi mobile" hidden>
-    {nav.map(item => <a href={`/#${item.id}`}><span>{item.number}</span>{item.label}<span aria-hidden="true">↗</span></a>)}
-    <a href="/#contact"><span>05</span>Mari ngobrol<span aria-hidden="true">↗</span></a>
+    {nav.map(item => <a href={`/#${item.id}`}>{item.label}<Arrow direction="up-right" size={15} /></a>)}
+    <a href="/#contact">Mari ngobrol<Arrow direction="up-right" size={15} /></a>
   </nav>
 </header>
 <script>

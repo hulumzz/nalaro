@@ -15,15 +15,15 @@ export const products: Product[] = [
   {
     number: "01", code: "N/01", slug: "skripzy", category: "RESEARCH & WRITING",
     name: "Skripzy Workspace",
-    description: "Susun riset, analisis data, dan tulis naskah akademik dengan bantuan AI.",
+    description: "Simpan referensi, catatan, dan draf penelitian dalam satu ruang kerja.",
     focus: ["penelitian", "analisis data", "penulisan akademik", "AI research assistant"],
     status: "Live",
-    url: "https://ww.skripzy.id",
+    url: "https://skripzy.id/",
   },
   {
     number: "02", code: "N/02", slug: "class", category: "EDUCATION & LEARNING",
     name: "Nalaro Class",
-    description: "Kelola materi, buat kuis, dan pantau progres siswa dalam satu kelas.",
+    description: "Bagikan materi, adakan kuis, dan pantau hasil belajar siswa.",
     focus: ["LMS", "kuis interaktif", "gamifikasi kelas", "materi", "evaluasi"],
     status: "Live",
     url: "https://class.nalaro.digital",
@@ -31,7 +31,7 @@ export const products: Product[] = [
   {
     number: "03", code: "N/03", slug: "enveely", category: "INVITATION & EVENTS",
     name: "Enveely",
-    description: "Buat undangan digital dengan informasi acara dan tautan yang mudah dibagikan.",
+    description: "Buat undangan digital dan bagikan detail acara lewat satu tautan.",
     focus: ["undangan digital", "acara personal", "desain undangan"],
     status: "Live",
     url: "https://enveely.nalaro.digital",
@@ -39,7 +39,7 @@ export const products: Product[] = [
   {
     number: "04", code: "N/04", slug: "store", category: "COMMERCE & BUSINESS",
     name: "Nalaro Store",
-    description: "Buka toko online sendiri. Kelola katalog, stok, dan pesanan dari satu tempat.",
+    description: "Kelola katalog, stok, dan pesanan toko onlinemu dari satu dasbor.",
     focus: ["toko online", "etalase produk", "manajemen pesanan", "bisnis & UMKM"],
     status: "Live",
     url: "https://store.nalaro.digital",
