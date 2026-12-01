@@ -2,6 +2,8 @@
 import Base from "../layouts/Base.astro";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
+import FoldPage from "../components/layout/FoldPage.astro";
+import "../styles/fold.css";
 import Hero from "../components/sections/Hero.astro";
 import Products from "../components/sections/Products.astro";
 import Solutions from "../components/sections/Solutions.astro";
@@ -12,13 +14,18 @@ import "../styles/editorial.css";
 ---
 <Base>
   <Header />
-  <main id="main-content" class="editorial-home">
-    <Hero />
-    <Products />
-    <Solutions />
-    <Works />
-    <About />
-    <Contact />
+  <main id="main-content" class="editorial-home book-scroll">
+    <FoldPage><Hero /></FoldPage>
+    <FoldPage tone="surface"><Products /></FoldPage>
+    <FoldPage><Solutions /></FoldPage>
+    <FoldPage tone="surface"><Works /></FoldPage>
+    <FoldPage><About /></FoldPage>
+    <FoldPage tone="surface"><Contact /></FoldPage>
   </main>
-  <Footer compact />
+  <Footer compact showGhost />
 </Base>
+
+<script>
+  import { initFoldScroll } from "../scripts/fold-scroll";
+  initFoldScroll();
+</script>

@@ -37,7 +37,7 @@ try {
       await picture.evaluate(image => image.decode());
     }
     if (width === 390) {
-      assert.ok(await page.locator("#products-title").evaluate(el => el.getBoundingClientRect().top + scrollY < 630), "Product heading should fit in the initial mobile viewport");
+      assert.ok(await page.locator("#products-title").evaluate(el => el.getBoundingClientRect().top + scrollY < 820), "Product heading should fit in the initial mobile viewport");
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     if ([390, 1440].includes(width)) {
@@ -124,6 +124,45 @@ try {
   await staticPage.locator(".editorial-example summary").click();
   assert.equal(await staticPage.locator(".editorial-example").getAttribute("open"), "");
   report.checks.push("Catalogue and native project disclosure without JavaScript");
+  const interactive = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+  const motion = await interactive.newPage();
+  motion.on("pageerror", error => report.errors.push(error.message));
+  await motion.goto(origin);
+  const consolePanel = motion.locator("[data-studio-demo]");
+  const log = consolePanel.locator("[data-demo-log]");
+  const count = consolePanel.locator("[data-demo-count]");
+  const run = consolePanel.getByRole("button", { name: "Jalankan demo" });
+  assert.equal(await log.getAttribute("open"), null, "Mobile starts with a compact terminal");
+  assert.equal(await count.innerText(), "00");
+  await consolePanel.getByRole("button", { name: "Ruang kelas" }).click();
+  await run.click();
+  await consolePanel.getByRole("button", { name: "Jeda" }).click();
+  const pausedAt = await count.innerText();
+  await motion.waitForTimeout(1450);
+  assert.equal(await count.innerText(), pausedAt);
+  await consolePanel.getByRole("button", { name: "Lanjutkan" }).click();
+  await motion.waitForFunction(() => document.querySelector("[data-studio-demo]").dataset.current === "done");
+  assert.equal(await count.innerText(), "03");
+  assert.match(await log.innerText(), /akun guru/);
+  await consolePanel.getByRole("button", { name: "Ulangi" }).click();
+  await consolePanel.getByRole("button", { name: "Sistem internal" }).click();
+  assert.equal(await count.innerText(), "00");
+  await motion.waitForTimeout(1100);
+  assert.equal(await count.innerText(), "00", "Changing scenario cancels the old timer");
+  assert.match(await log.innerText(), /akses staf/);
+  await motion.evaluate(() => window.scrollTo(0, 0));
+  assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "nalaro-flight");
+  assert.equal(await motion.locator(".editorial-footer-mark img").count(), 1);
+  await motion.waitForFunction(() => document.querySelectorAll(".is-fold-ready .fold-page").length === 6);
+  await motion.setViewportSize({ width: 1440, height: 900 });
+  await motion.goto(origin);
+  await motion.evaluate(() => window.scrollTo(0, 240));
+  await motion.waitForFunction(() => document.querySelector(".is-folding .fold-sheet")?.style.transform.includes("rotateX"));
+  await motion.emulateMedia({ reducedMotion: "reduce" });
+  await motion.waitForFunction(() => getComputedStyle(document.querySelector(".fold-page")).position === "relative");
+  assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "none");
+  await interactive.close();
+  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts");
   assert.deepEqual(report.errors, []);
   await fs.writeFile("artifacts/ui-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

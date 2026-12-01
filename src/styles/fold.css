@@ -12,7 +12,6 @@
     top: var(--fold-top, var(--fold-header));
   }
   .book-scroll.is-fold-ready .fold-sheet {
-    min-height: calc(100svh - var(--fold-header));
     display: flex;
     flex-direction: column;
     justify-content: center;

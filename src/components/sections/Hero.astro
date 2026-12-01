@@ -1,14 +1,21 @@
 ---
 import { site } from "../../data/site";
 import Arrow from "../glyph/Arrow.astro";
+import StudioDemo from "./StudioDemo.astro";
 ---
 <section id="index" class="editorial-hero container" aria-labelledby="hero-title">
-  <h1 id="hero-title"><span>Website dan</span> <span>aplikasi untuk</span> <span>kerja sehari-hari<span class="editorial-period">.</span></span></h1>
-  <div class="editorial-hero-aside">
-    <p>{site.subheadline}</p>
-    <div class="editorial-actions">
-      <a href="#products" class="button button-primary">{site.ctaPrimary}<Arrow direction="down" /></a>
-      <a href="#contact" class="text-link">{site.ctaSecondary}<Arrow direction="up-right" size={14} /></a>
+  <div class="editorial-hero-copy">
+    <div class="editorial-ghost-deck" aria-hidden="true">
+      <img class="editorial-ghost-flight" src="/brand/nalaro-ghost-mascot-thin-v2.svg" width="86" height="54" alt="" />
+    </div>
+    <h1 id="hero-title"><span>Website dan</span> <span>aplikasi untuk</span> <span>kerja sehari-hari<span class="editorial-period">.</span></span></h1>
+    <div class="editorial-hero-aside">
+      <p>{site.subheadline}</p>
+      <div class="editorial-actions">
+        <a href="#products" class="button button-primary">{site.ctaPrimary}<Arrow direction="down" /></a>
+        <a href="#contact" class="text-link">{site.ctaSecondary}<Arrow direction="up-right" size={14} /></a>
+      </div>
     </div>
   </div>
+  <StudioDemo />
 </section>

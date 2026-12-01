@@ -2,8 +2,8 @@
 import Arrow from "../glyph/Arrow.astro";
 import { site, nav } from "../../data/site";
 import { products } from "../../data/products";
-interface Props { compact?: boolean; }
-const { compact = false } = Astro.props;
+interface Props { compact?: boolean; showGhost?: boolean; }
+const { compact = false, showGhost = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer container">
@@ -16,8 +16,8 @@ const year = new Date().getFullYear();
     <nav aria-label="Navigasi footer">{nav.map(item => <a href={`/#${item.id}`}>{item.label}</a>)}<a href="/#contact">Kontak</a></nav>
     <div class="footer-products">{products.filter(p => !p.isSlot).map(product => <a href={product.url || `/#product-${product.slug}`} target={product.url ? "_blank" : undefined} rel={product.url ? "noopener noreferrer" : undefined}>{product.name}<Arrow direction="up-right" size={14} /></a>)}</div>
   </div>
-  {!compact && <div class="footer-wordmark" aria-hidden="true">
-    <div class="footer-wordmark-text">NALARO<span class="footer-wordmark-star">✳</span></div>
+  {(!compact || showGhost) && <div class:list={["footer-wordmark", showGhost && "editorial-footer-mark"]} aria-hidden="true">
+    <div class="footer-wordmark-text">NALARO{!compact && <span class="footer-wordmark-star">✳</span>}</div>
     <img class="footer-wordmark-ghost" src="/brand/nalaro-ghost-mascot.svg" alt="" loading="lazy" />
   </div>}
   <div class="footer-bottom">
