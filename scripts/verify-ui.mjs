@@ -75,7 +75,7 @@ try {
   await page.locator("#mobile-nav").getByRole("link", { name: /Solusi/ }).click();
   assert.equal(await page.locator("#mobile-nav").isVisible(), false);
   report.checks.push("Mobile menu, Escape, anchor navigation");
-  assert.equal(await page.locator(".project-flow li").count(), 4);
+  assert.equal(await page.locator(".flow-steps > li").count(), 4);
   const faq = page.locator(".editorial-faq");
   assert.equal(await faq.locator("details").count(), 3);
   await faq.locator("summary").first().click();
@@ -129,6 +129,24 @@ try {
   await staticPage.locator(".editorial-faq summary").first().click();
   assert.equal(await staticPage.locator(".editorial-faq details[open]").count(), 1);
   assert.equal(await staticPage.locator("[data-motion-stage] > img").count(), 5);
+  const staticFlow = staticPage.locator("[data-project-flow]");
+  assert.equal(await staticFlow.locator("[data-flow-pane]:visible").count(), 1);
+  assert.match(await staticFlow.locator("[data-flow-pane]:visible").innerText(), /Catatan pesanan/);
+  for (const [step, expected] of [["Coba prototipe","Daftar pesanan"],["Uji bersama","Akses staf sudah diuji"],["Rilis","Dasbor pesanan siap"]]) {
+    await staticFlow.locator("label").filter({ hasText: step }).click();
+    assert.equal(await staticFlow.locator("[data-flow-pane]:visible").count(), 1);
+    assert.match(await staticFlow.locator("[data-flow-pane]:visible").innerText(), new RegExp(expected));
+  }
+  const first = staticFlow.getByRole("radio", { name: /Bahas kebutuhan/ });
+  await first.focus();
+  await staticPage.keyboard.press("ArrowRight");
+  assert.equal(await staticFlow.getByRole("radio", { name: /Coba prototipe/ }).isChecked(), true);
+  assert.equal(await staticFlow.locator("[data-flow-pane]:visible").evaluate(el => getComputedStyle(el).animationName), "none");
+  for (const width of [390, 1440]) {
+    await staticPage.setViewportSize({ width, height: 900 });
+    await staticFlow.screenshot({ path: `artifacts/project-flow-${width}.png` });
+  }
+  report.checks.push("CLI project flow: all four screens work without JavaScript, keyboard selection and reduced motion");
   assert.equal(await page.locator("[data-motion-src] iframe").count(), 0, "Reduced motion keeps still frames");
   assert.equal(await page.locator("[data-motion-toggle]:visible").count(), 0);
   report.checks.push("Catalogue and native project disclosure without JavaScript");

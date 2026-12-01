@@ -1,0 +1,106 @@
+---
+const steps = [
+  { id: "brief", title: "Bahas kebutuhan", result: "Ringkasan kebutuhan", command: "brief.txt" },
+  { id: "prototype", title: "Coba prototipe", result: "Alur yang bisa dicoba", command: "prototype.ui" },
+  { id: "test", title: "Uji bersama", result: "Masukan dari tim", command: "checklist.md" },
+  { id: "release", title: "Rilis", result: "Sistem siap dipakai", command: "release.log" },
+];
+const glyphs: Record<string, string[]> = {
+  N: ["10001","11001","10101","10011","10001","10001","10001"],
+  A: ["01110","10001","10001","11111","10001","10001","10001"],
+  L: ["10000","10000","10000","10000","10000","10000","11111"],
+  R: ["11110","10001","10001","11110","10100","10010","10001"],
+  O: ["01110","10001","10001","10001","10001","10001","01110"],
+};
+const dots = [..."NALARO"].flatMap((letter, i) => glyphs[letter].flatMap((row, y) =>
+  [...row].flatMap((bit, x) => bit === "1" ? [{ x: i * 6 + x, y }] : [])
+));
+---
+<fieldset class="project-flow" data-project-flow>
+  <legend class="sr-only">Alur proyek: pilih tahap untuk melihat contohnya</legend>
+  <div class="flow-machine">
+    <div class="flow-bezel">
+      <div class="flow-screen">
+        {steps.map((step) => (
+          <div class="flow-pane" data-flow-pane={step.id}>
+            <div class="flow-prompt"><span aria-hidden="true">›</span> {step.command}</div>
+            {step.id === "brief" && <div class="flow-brief"><strong>Catatan pesanan</strong><span>Pesanan tersebar di chat.</span><span>Tim perlu satu daftar bersama.</span></div>}
+            {step.id === "prototype" && <div class="flow-wire">
+              <svg viewBox="0 0 104 57" width="104" height="57" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 1h102v55H1zM1 12h102M26 12v44M35 22h27m-27 8h57m-57 8h57m-57 8h57M7 7h2m3 0h2m3 0h2"/></svg>
+              <div><strong>Daftar pesanan</strong><span>Coba tambah pesanan dan ubah statusnya.</span></div>
+            </div>}
+            {step.id === "test" && <ul class="flow-checks"><li><span aria-hidden="true">[✓]</span> Pesanan tersimpan</li><li><span aria-hidden="true">[✓]</span> Status dapat diubah</li><li><span aria-hidden="true">[✓]</span> Akses staf sudah diuji</li></ul>}
+            {step.id === "release" && <div class="flow-release"><span class="flow-check" aria-hidden="true">✓</span><div><strong>Dasbor pesanan siap</strong><span>Tim bisa mulai mencatat pesanan.</span></div></div>}
+          </div>
+        ))}
+      </div>
+      <div class="flow-vent" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+    </div>
+    <div class="flow-stand" aria-hidden="true"></div>
+    <svg class="flow-mark" viewBox="0 0 35 7" width="105" height="21" role="img" aria-label="NALARO">
+      {dots.map(dot => <rect x={dot.x} y={dot.y} width=".77" height=".77" rx=".12" fill="currentColor" />)}
+    </svg>
+  </div>
+  <ol class="flow-steps">
+    {steps.map((step, index) => (
+      <li>
+        <label class="flow-step">
+          <input class="sr-only" type="radio" name="nalaro-project-step" value={step.id} checked={index === 0} />
+          <span class="flow-index" aria-hidden="true">0{index + 1}</span>
+          <span class="flow-label"><strong>{step.title}</strong><span>{step.result}</span></span>
+          <span class="flow-pointer" aria-hidden="true">↳</span>
+        </label>
+      </li>
+    ))}
+  </ol>
+</fieldset>
+
+<style>
+.project-flow{--flow-mono:"IBM Plex Mono",ui-monospace,monospace;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:center;gap:clamp(22px,6vw,90px);margin:clamp(22px,3vw,35px) 0 clamp(26px,3.2vw,44px);padding:clamp(18px,3.4vw,48px);border:1px solid #3b3c32;background:#171913}
+.flow-machine{width:min(100%,408px);justify-self:center;display:grid;justify-items:center;min-width:0}
+.flow-bezel{width:100%;min-width:0;padding:clamp(8px,1.35vw,17px);background:#20231b;border:1px solid #757965;border-radius:9px 9px 6px 6px;box-shadow:inset 0 0 0 3px #171913}
+.flow-screen{min-height:clamp(131px,15vw,180px);overflow:hidden;display:grid;align-items:stretch;border:1px solid #484c3c;border-radius:4px;background:#10120e;color:#e1e4d4}
+.flow-pane{display:none;padding:clamp(9px,1.6vw,20px);min-width:0;align-content:center;gap:9px;font:400 clamp(11px,1.3vw,15px)/1.5 var(--flow-mono)}
+.flow-prompt{display:flex;gap:6px;align-items:baseline;color:#aeb5a1;font-size:.88em;padding-bottom:6px;border-bottom:1px solid #35382d}
+.flow-prompt span{color:#f28b65}
+.flow-brief,.flow-wire div,.flow-release div{display:grid;min-width:0;gap:2px}
+.flow-pane strong{font-weight:600;color:#f0f1e6}
+.flow-wire,.flow-release{display:flex;align-items:center;gap:clamp(7px,1.4vw,17px)}
+.flow-wire svg{width:35%;height:auto;color:#a8ae96;flex:none}
+.flow-checks{display:grid;gap:2px;list-style:none;padding:0;margin:0}
+.flow-checks span,.flow-check{color:#adb799}
+.flow-check{display:grid;place-items:center;width:32px;height:32px;border:1px solid #59644e;flex:none}
+.flow-vent{display:flex;align-items:center;gap:4px;margin:7px 2px 0}
+.flow-vent span{width:12px;height:1px;background:#686d59}
+.flow-vent i{width:4px;height:4px;margin-left:auto;border-radius:50%;background:#d29172}
+.flow-stand{width:29%;height:18px;border-bottom:1px solid #707460;display:grid;justify-items:center}
+.flow-stand::before{content:"";width:32%;height:100%;background:#252820;border-inline:1px solid #575e4b}
+.flow-mark{margin-top:13px;width:clamp(74px,8.2vw,112px);height:auto;color:#d6d9c7}
+.flow-steps{display:grid;list-style:none;margin:0;padding:0}
+.flow-steps li{position:relative}
+.flow-steps li:not(:last-child)::after{content:"";position:absolute;left:16px;top:calc(50% + 17px);height:calc(100% - 33px);width:1px;background:#505443;pointer-events:none}
+.flow-step{display:grid;grid-template-columns:34px minmax(0,1fr) 16px;gap:clamp(9px,1.3vw,16px);align-items:center;position:relative;min-height:62px;padding:6px 8px 6px 0;cursor:pointer;border:1px solid transparent}
+.flow-index{display:grid;place-items:center;width:32px;height:32px;border:1px solid #5a5e4e;color:#c2c6b4;font:400 13px/1 var(--flow-mono)}
+.flow-label{display:grid;gap:1px}
+.flow-label strong{color:#edeee3;font-size:clamp(15px,1.6vw,20px);font-weight:620;line-height:1.2}
+.flow-label span{color:#bec0b0;font-size:13px;line-height:1.3}
+.flow-pointer{visibility:hidden;font:400 16px/1 var(--flow-mono);color:#ff9a74}
+.flow-step:hover{background:#21241b}
+.flow-step:has(input:focus-visible){outline:2px solid #ff9a74;outline-offset:-2px}
+.flow-step:has(input:checked){background:#25231b;border-color:#5c4939}
+.flow-step:has(input:checked) .flow-index{color:#ff9a74;border-color:#d38866}
+.flow-step:has(input:checked) .flow-pointer{visibility:visible}
+.project-flow:has(input[value="brief"]:checked) [data-flow-pane="brief"],
+.project-flow:has(input[value="prototype"]:checked) [data-flow-pane="prototype"],
+.project-flow:has(input[value="test"]:checked) [data-flow-pane="test"],
+.project-flow:has(input[value="release"]:checked) [data-flow-pane="release"]{display:grid}
+@media(prefers-reduced-motion:no-preference){
+  .flow-pane{animation:flow-reveal .18s ease-out}
+  @keyframes flow-reveal{from{opacity:.5;transform:translateY(2px)}to{opacity:1;transform:none}}
+}
+@media(max-width:670px){
+  .project-flow{grid-template-columns:minmax(0,1fr);gap:17px;padding:13px}
+  .flow-machine{width:min(100%,340px)}
+  .flow-step{min-height:53px}
+}
+</style>
