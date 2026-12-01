@@ -11,6 +11,8 @@
     position: sticky;
     top: var(--fold-top, var(--fold-header));
   }
+  /* Keep media controls in reach instead of pinning them underneath the next sheet. */
+  .book-scroll.is-fold-ready .fold-page.fold-flow { position: relative; top: auto; }
   .book-scroll.is-fold-ready .fold-sheet {
     display: flex;
     flex-direction: column;

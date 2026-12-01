@@ -91,7 +91,8 @@ export function initFoldScroll() {
     const offset = offsetWithin(content, entry.page);
     // Short pages pin below the header before their centered content can reach 32px.
     // Stop at the pin position so navigation never lands in the next fold.
-    const within = reduced.matches ? offset - 32 : Math.min(offset - 32, Math.max(0, entry.height - viewport + headerHeight));
+    const flows = reduced.matches || entry.page.classList.contains("fold-flow");
+    const within = flows ? offset - 32 : Math.min(offset - 32, Math.max(0, entry.height - viewport + headerHeight));
     return Math.max(0, entry.top + within - headerHeight);
   }
 
@@ -114,7 +115,7 @@ export function initFoldScroll() {
   // Reveal a covered sticky page when keyboard focus returns to one of its controls.
   document.addEventListener("focusin", event => {
     const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
+    if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
     const entry = pages.find(({ page }) => page.contains(target));
     if (!entry || entry.progress <= 0) return;
     measure();
