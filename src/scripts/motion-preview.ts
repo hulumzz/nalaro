@@ -2,9 +2,10 @@
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const clips = [...document.querySelectorAll<HTMLElement>("[data-motion-src]")].flatMap(figure => {
   const control = figure.querySelector<HTMLButtonElement>("[data-motion-toggle]");
+  const stage = figure.querySelector<HTMLElement>("[data-motion-stage]");
   const url = figure.dataset.motionSrc;
-  return control && url && /^\/motion\/[a-z-]+\.html$/.test(url)
-    ? [{ figure, control, url, ratio: 0, suppressed: false }] : [];
+  return control && stage && url && /^\/motion\/[a-z-]+\.html$/.test(url)
+    ? [{ figure, stage, control, url, ratio: 0, suppressed: false }] : [];
 });
 type Clip = typeof clips[number];
 let active: Clip | undefined;
@@ -31,7 +32,7 @@ function start(clip: Clip, clicked = false) {
   iframe.setAttribute("aria-hidden", "true"); // The display is illustrative; its caption and full-size link are outside it.
   iframe.addEventListener("load", () => iframe.classList.add("is-ready"), { once: true });
   iframe.src = clip.url;
-  clip.figure.append(iframe);
+  clip.stage.append(iframe);
   playback = iframe;
   active = clip;
   manual = clicked;

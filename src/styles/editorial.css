@@ -158,12 +158,13 @@
 .project-case{display:grid;gap:clamp(12px,2vw,22px);padding:clamp(12px,2.5vw,28px);border:1px solid #373a32;background:#121410}
 .project-case h3{font-size:clamp(23px,2.55vw,34px);margin:0 0 5px}
 .project-case p{max-width:62ch}
-.motion-preview{position:relative;aspect-ratio:1366/768;min-width:0;background:var(--color-ink);outline:1px solid var(--editorial-rule);overflow:hidden}
+.motion-preview{min-width:0;background:var(--color-ink);outline:1px solid var(--editorial-rule)}
+.motion-preview-stage{position:relative;aspect-ratio:1366/768;overflow:hidden}
 .motion-preview img,.motion-preview iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
 .motion-preview img{object-fit:contain}
 .motion-preview iframe{pointer-events:none;visibility:hidden}
 .motion-preview iframe.is-ready{visibility:visible}
-.motion-preview-controls{position:absolute;z-index:1;right:6px;bottom:6px;display:flex;gap:1px;background:#151713;border:1px solid #686b5f}
+.motion-preview-controls{display:flex;justify-content:flex-end;background:#151713;border-top:1px solid var(--editorial-rule)}
 .motion-preview-controls :is(a,button):not([hidden]){display:grid;place-items:center;width:44px;height:44px;color:#f8f6ec}
 .motion-preview-controls :is(a,button):hover{background:#2f3229}
 .motion-preview-controls :is(a,button):focus-visible{outline:2px solid #ff956e;outline-offset:-3px}

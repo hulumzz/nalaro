@@ -128,7 +128,7 @@ try {
   assert.equal(await staticPage.locator(".editorial-product").count(), 4);
   await staticPage.locator(".editorial-faq summary").first().click();
   assert.equal(await staticPage.locator(".editorial-faq details[open]").count(), 1);
-  assert.equal(await staticPage.locator("[data-motion-src] > img").count(), 5);
+  assert.equal(await staticPage.locator("[data-motion-stage] > img").count(), 5);
   assert.equal(await page.locator("[data-motion-src] iframe").count(), 0, "Reduced motion keeps still frames");
   assert.equal(await page.locator("[data-motion-toggle]:visible").count(), 0);
   report.checks.push("Catalogue and native project disclosure without JavaScript");
