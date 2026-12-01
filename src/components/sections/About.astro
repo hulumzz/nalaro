@@ -1,4 +1,20 @@
+---
+import Arrow from "../glyph/Arrow.astro";
+const questions = [
+  ["Apa saja produk Nalaro?", "Skripzy Workspace untuk riset, Nalaro Class untuk pembelajaran, Enveely untuk undangan digital, dan Nalaro Store untuk mengelola toko online."],
+  ["Apa yang bisa dibuat bersama Nalaro?", "Mulai dari landing page atau website bisnis sampai aplikasi operasional, dashboard, dan integrasi dengan alat yang sudah kamu pakai."],
+  ["Berapa biaya pembuatan website atau aplikasi?", "Biaya mengikuti jumlah halaman, fitur, dan integrasi yang diperlukan. Setelah memahami kebutuhanmu, kami bisa memberi perkiraan biaya sebelum pengerjaan."],
+];
+---
 <section id="about" class="container editorial-section editorial-split editorial-about" aria-labelledby="about-title">
-  <h2 id="about-title">Tentang Nalaro</h2>
-  <p>Kami mengembangkan produk Nalaro sekaligus mengerjakan website dan aplikasi untuk bisnis, sekolah, dan komunitas. Selama proyek berjalan, kamu berdiskusi langsung dengan tim yang mengerjakan desain dan kodenya.</p>
+  <div class="editorial-about-intro">
+    <h2 id="about-title">Tentang Nalaro</h2>
+    <p>Kami mengembangkan produk Nalaro sekaligus mengerjakan website dan aplikasi untuk bisnis, sekolah, dan komunitas. Selama proyek berjalan, kamu berdiskusi langsung dengan tim yang mengerjakan desain dan kodenya.</p>
+  </div>
+  <div class="editorial-faq">
+    {questions.map(([question, answer]) => (
+      <details name="nalaro-faq"><summary>{question}<span aria-hidden="true"></span></summary><p>{answer}</p></details>
+    ))}
+    <a href="/faq/" class="text-link">Lihat FAQ lengkap<Arrow direction="up-right" size={14} /></a>
+  </div>
 </section>

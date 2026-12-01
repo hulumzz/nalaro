@@ -27,7 +27,7 @@ try {
     // Verify the viewport cannot be panned horizontally, even on touch-sized layouts.
     await page.evaluate(() => window.scrollTo({ left: 1000, top: 0, behavior: "instant" }));
     assert.equal(await page.evaluate(() => window.scrollX), 0, "Horizontal panning at " + width);
-    assert.equal(await page.locator("#hero-title").innerText().then(text => text.replace(/\s+/g, " ")), "Website dan aplikasi untuk kerja sehari-hari.");
+    assert.equal(await page.locator("#hero-title").innerText().then(text => text.replace(/\s+/g, " ")), "Solusi digital untuk bisnismu.");
     assert.equal(measurements.h1, 1);
     assert.deepEqual(measurements.brokenImages, []);
     assert.deepEqual(measurements.badAnchors, []);
@@ -75,11 +75,16 @@ try {
   await page.locator("#mobile-nav").getByRole("link", { name: /Solusi/ }).click();
   assert.equal(await page.locator("#mobile-nav").isVisible(), false);
   report.checks.push("Mobile menu, Escape, anchor navigation");
-  await page.locator(".editorial-example summary").click();
-  assert.equal(await page.locator(".editorial-example").getAttribute("open"), "");
+  assert.equal(await page.locator(".project-flow li").count(), 4);
+  const faq = page.locator(".editorial-faq");
+  assert.equal(await faq.locator("details").count(), 3);
+  await faq.locator("summary").first().click();
+  assert.equal(await faq.locator("details[open]").count(), 1);
+  assert.equal(await faq.getByRole("link", { name: "Lihat FAQ lengkap" }).getAttribute("href"), "/faq/");
+  assert.equal(await page.locator(".editorial-hero .button-primary").getAttribute("href"), "#contact");
   assert.equal(await page.locator('.editorial-product a[href="https://skripzy.id/"]').count(), 1);
   assert.equal(await page.locator('.footer-products a[href="https://skripzy.id/"]').count(), 1);
-  report.checks.push("Product links and optional project example");
+  report.checks.push("Product links, service CTA, and three FAQ disclosures");
   await page.getByRole("button", { name: "Buka email" }).click();
   assert.equal(await page.locator("#name-error").isVisible(), true);
   await page.locator("#contact-name").fill("   ");
@@ -121,8 +126,10 @@ try {
   const staticPage = await noJs.newPage();
   await staticPage.goto(origin);
   assert.equal(await staticPage.locator(".editorial-product").count(), 4);
-  await staticPage.locator(".editorial-example summary").click();
-  assert.equal(await staticPage.locator(".editorial-example").getAttribute("open"), "");
+  await staticPage.locator(".editorial-faq summary").first().click();
+  assert.equal(await staticPage.locator(".editorial-faq details[open]").count(), 1);
+  assert.equal(await staticPage.locator("[data-case-scene]:visible").count(), 3);
+  assert.equal(await page.locator("[data-case-run]").isVisible(), false, "Reduced motion leaves manual scene controls");
   report.checks.push("Catalogue and native project disclosure without JavaScript");
   const interactive = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
   const motion = await interactive.newPage();
@@ -150,6 +157,17 @@ try {
   await motion.waitForTimeout(1100);
   assert.equal(await count.innerText(), "00", "Changing scenario cancels the old timer");
   assert.match(await log.innerText(), /akses staf/);
+  const caseDemo = motion.locator("[data-case-demo]");
+  await caseDemo.getByRole("button", { name: "Email", exact: true }).click();
+  assert.equal(await caseDemo.locator("[data-case-source]").innerText(), "Email");
+  await caseDemo.getByRole("button", { name: "Putar contoh" }).click();
+  await caseDemo.getByRole("button", { name: "Jeda" }).click();
+  assert.equal(await caseDemo.getByRole("button", { name: "Pesan masuk" }).getAttribute("aria-pressed"), "true");
+  await caseDemo.getByRole("button", { name: "Lanjutkan" }).click();
+  await motion.waitForFunction(() => document.querySelector("[data-case-demo]").dataset.caseMode === "done");
+  assert.match(await caseDemo.locator("[data-case-scene]:visible").innerText(), /Kamis, 10.00/);
+  await caseDemo.getByRole("button", { name: "Pembuatan", exact: true }).click();
+  assert.match(await caseDemo.locator("[data-case-scene]:visible").innerText(), /Log rilis demo/);
   await motion.evaluate(() => window.scrollTo(0, 0));
   assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "nalaro-flight");
   assert.equal(await motion.locator(".editorial-footer-mark img").count(), 1);
@@ -162,7 +180,7 @@ try {
   await motion.waitForFunction(() => getComputedStyle(document.querySelector(".fold-page")).position === "relative");
   assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "none");
   await interactive.close();
-  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts");
+  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts, and customer case demo");
   assert.deepEqual(report.errors, []);
   await fs.writeFile("artifacts/ui-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

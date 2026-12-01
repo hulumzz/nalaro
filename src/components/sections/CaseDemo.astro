@@ -1,0 +1,50 @@
+---
+const channels = ["WhatsApp", "Email", "Form Nalaro"];
+const examples = [
+  "Catatan pelanggan masih tersebar di chat. Bisa disatukan dengan jadwal tindak lanjut?",
+  "Tim kami perlu satu tempat untuk melihat percakapan terakhir dan siapa yang menindaklanjuti.",
+  "Saya ingin menyimpan kontak, riwayat pesan, dan pengingat tindak lanjut di satu sistem.",
+];
+---
+<section class="project-case" data-case-demo data-examples={JSON.stringify(examples)} aria-labelledby="project-case-title">
+  <div class="case-overview">
+    <h3 id="project-case-title">Contoh: menata riwayat pelanggan</h3>
+    <p>Ikuti satu permintaan contoh sampai menjadi sistem yang bisa dipakai tim.</p>
+    <div class="case-controls" data-case-controls hidden>
+      <div class="case-channels" role="group" aria-label="Pilih kanal masuk">{channels.map((label, i) => <button type="button" data-case-channel={i} aria-pressed={i === 0}>{label}</button>)}</div>
+      <div class="case-actions"><button type="button" class="case-run" data-case-run>Putar contoh</button><button type="button" data-case-pause hidden>Jeda</button></div>
+    </div>
+  </div>
+  <div class="case-window">
+    <div class="case-stages" data-case-stages role="group" aria-label="Lompat ke adegan" hidden>
+      {["Pesan masuk", "Pembuatan", "Sistem siap"].map((label, i) => <button type="button" data-case-stage={i} aria-pressed={i === 0}>{label}</button>)}
+    </div>
+    <div class="case-scenes">
+      <article class="case-scene" data-case-scene>
+        <div class="case-inbox-title"><span data-case-source>WhatsApp</span><span>Pesan masuk</span></div>
+        <div class="case-message"><strong>Rani · Toko Loka</strong><p data-case-message>{examples[0]}</p></div>
+        <div class="case-response"><p>Tim Nalaro akan menyiapkan alur kontak, catatan percakapan, dan pengingat.</p></div>
+      </article>
+      <article class="case-scene" data-case-scene>
+        <div class="case-inbox-title"><span>Editor</span><span>riwayat.ts</span></div>
+        <div class="case-editor"><pre><code><span>const</span> pelanggan = &#123;
+  kontak: "Rani",
+  riwayat: [],
+  tindakLanjut: "Kamis",
+&#125;;</code></pre>
+          <div class="case-log"><strong>Log rilis demo</strong><p>✓ Build selesai</p><p>✓ Akses staf diuji</p><p>✓ Preview tersedia</p></div>
+        </div>
+      </article>
+      <article class="case-scene" data-case-scene>
+        <div class="case-inbox-title"><span>Riwayat pelanggan</span><span>Dashboard demo</span></div>
+        <div class="case-dashboard">
+          <div><span>Kontak</span><strong>Rani · Toko Loka</strong></div>
+          <div><span>Percakapan terakhir</span><strong>Bahas kebutuhan toko</strong></div>
+          <div><span>Tindak lanjut</span><strong>Kamis, 10.00</strong></div>
+        </div>
+      </article>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-case-status></p>
+</section>
+<script>import "../../scripts/case-demo";</script>
