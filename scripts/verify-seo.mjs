@@ -23,7 +23,13 @@ const homepage = await read("index.html");
 for (const value of ["https://store.nalaro.digital", "https://class.nalaro.digital", "business@nalaro.digital", "untuk bisnismu", "https://skripzy.id/"]) {
   assert.ok(homepage.includes(value), "Missing home content: " + value);
 }
-assert.equal((homepage.match(/href="https:\/\/skripzy\.id\/"/g) || []).length, 2);
+assert.match(homepage, /<link rel="icon" type="image\/png" sizes="96x96" href="\/favicon-96x96\.png"/);
+const favicon = await readFile(join(dist, "favicon-96x96.png"));
+assert.ok(favicon.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")), "Expected a PNG favicon");
+assert.equal(favicon.readUInt32BE(16), 96);
+assert.equal(favicon.readUInt32BE(20), 96);
+assert.equal((homepage.match(/href="https:\/\/skripzy\.id\/"/g) || []).length, 2,
+  "Product and footer must both link to Skripzy");
 assert.ok(!homepage.includes("ww.skripzy.id"), "Obsolete Skripzy link");
 assert.equal((homepage.match(/<h1(?:\s|>)/g) || []).length, 1, "Home must have one H1");
 const sitemap = await read("sitemap.xml");
