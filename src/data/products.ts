@@ -42,7 +42,7 @@ export const products: Product[] = [
     description: "Kelola katalog, stok, dan pesanan toko onlinemu dari satu dasbor.",
     focus: ["toko online", "etalase produk", "manajemen pesanan", "bisnis & UMKM"],
     status: "Live",
-    url: "https://store.nalaro.digital",
+    url: "https://nalaro.store/",
   },
 ];
 
