@@ -128,8 +128,9 @@ try {
   assert.equal(await staticPage.locator(".editorial-product").count(), 4);
   await staticPage.locator(".editorial-faq summary").first().click();
   assert.equal(await staticPage.locator(".editorial-faq details[open]").count(), 1);
-  assert.equal(await staticPage.locator("[data-case-scene]:visible").count(), 3);
-  assert.equal(await page.locator("[data-case-run]").isVisible(), false, "Reduced motion leaves manual scene controls");
+  assert.equal(await staticPage.locator("[data-motion-src] > img").count(), 5);
+  assert.equal(await page.locator("[data-motion-src] iframe").count(), 0, "Reduced motion keeps still frames");
+  assert.equal(await page.locator("[data-motion-toggle]:visible").count(), 0);
   report.checks.push("Catalogue and native project disclosure without JavaScript");
   const interactive = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
   const motion = await interactive.newPage();
@@ -157,17 +158,53 @@ try {
   await motion.waitForTimeout(1100);
   assert.equal(await count.innerText(), "00", "Changing scenario cancels the old timer");
   assert.match(await log.innerText(), /akses staf/);
-  const caseDemo = motion.locator("[data-case-demo]");
-  await caseDemo.getByRole("button", { name: "Email", exact: true }).click();
-  assert.equal(await caseDemo.locator("[data-case-source]").innerText(), "Email");
-  await caseDemo.getByRole("button", { name: "Putar contoh" }).click();
-  await caseDemo.getByRole("button", { name: "Jeda" }).click();
-  assert.equal(await caseDemo.getByRole("button", { name: "Pesan masuk" }).getAttribute("aria-pressed"), "true");
-  await caseDemo.getByRole("button", { name: "Lanjutkan" }).click();
-  await motion.waitForFunction(() => document.querySelector("[data-case-demo]").dataset.caseMode === "done");
-  assert.match(await caseDemo.locator("[data-case-scene]:visible").innerText(), /Kamis, 10.00/);
-  await caseDemo.getByRole("button", { name: "Pembuatan", exact: true }).click();
-  assert.match(await caseDemo.locator("[data-case-scene]:visible").innerText(), /Log rilis demo/);
+  const clips = ["skripzy", "class", "enveely", "store", "process-order"];
+  for (const width of [320, 390, 1440]) {
+    await motion.setViewportSize({ width, height: 900 });
+    await motion.goto(origin);
+    for (const clip of clips) {
+      const url = `/motion/${clip}.html`;
+      const preview = motion.locator(`[data-motion-src="${url}"]`);
+      await preview.evaluate(el => {
+        const main = el.closest("main");
+        const fold = el.closest("[data-fold-page]");
+        let top = main.getBoundingClientRect().top + scrollY;
+        for (let node = fold.previousElementSibling; node; node = node.previousElementSibling) top += node.offsetHeight;
+        for (let node = el; node && node !== fold; node = node.offsetParent) top += node.offsetTop;
+        scrollTo({ top: top - (innerHeight - el.offsetHeight) / 2, behavior: "instant" });
+      });
+      await motion.waitForTimeout(400); // Let the fold settle and visibility-based playback select a frame.
+      if (!(await preview.locator("iframe").count())) {
+        // On a two-column row the other preview may have been selected for autoplay.
+        const toggle = preview.getByRole("button", { name: /^Putar/ });
+        await toggle.click();
+      }
+      const embed = preview.locator("iframe");
+      await embed.waitFor();
+      const source = await embed.getAttribute("src");
+      const inner = await (await embed.elementHandle()).contentFrame();
+      assert.equal(source, url);
+      assert.equal(await embed.getAttribute("sandbox"), "allow-scripts");
+      assert.equal(await motion.locator("[data-motion-src] iframe").count(), 1);
+      await inner.waitForFunction(() => typeof window.seek === "function");
+      const view = await inner.evaluate(() => {
+        const frame = document.getElementById("frame");
+        const before = document.getElementById("world").style.transform;
+        window.seek(23);
+        const rect = frame.getBoundingClientRect();
+        return { w: rect.width, h: rect.height, viewportW: innerWidth, viewportH: innerHeight, rendered: before !== document.getElementById("world").style.transform };
+      });
+      assert.ok(Math.abs(view.w - view.viewportW) < 2 && Math.abs(view.h - view.viewportH) < 2, `${clip}: letterboxing or clipping at ${width}px`);
+      assert.equal(view.rendered, true, clip + " renders its original animation");
+      assert.equal(await preview.locator("a").getAttribute("href"), url);
+      if (clip === "process-order" && width !== 320) {
+        await preview.screenshot({ path: `artifacts/order-motion-${width}.png` });
+      }
+      await preview.getByRole("button", { name: /^Hentikan/ }).click();
+      await embed.waitFor({ state: "detached" });
+    }
+  }
+  assert.equal(await motion.locator("[data-case-demo]").count(), 0);
   await motion.evaluate(() => window.scrollTo(0, 0));
   assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "nalaro-flight");
   assert.equal(await motion.locator(".editorial-footer-mark img").count(), 1);
@@ -180,7 +217,7 @@ try {
   await motion.waitForFunction(() => getComputedStyle(document.querySelector(".fold-page")).position === "relative");
   assert.equal(await motion.locator(".editorial-ghost-flight").evaluate(el => getComputedStyle(el).animationName), "none");
   await interactive.close();
-  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts, and customer case demo");
+  report.checks.push("Interactive demo pause/replay, scenario reset, fold motion and reduced motion, both Ghosts, and five full-frame original motions");
   assert.deepEqual(report.errors, []);
   await fs.writeFile("artifacts/ui-report.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

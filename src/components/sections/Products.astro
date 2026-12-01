@@ -1,12 +1,16 @@
 ---
 import { products } from "../../data/products";
 import Arrow from "../glyph/Arrow.astro";
-const previews: Record<string, { file: string; alt: string; motion?: `/products/${string}.html` }> = {
-  skripzy: { file: "/products/skripzy.webp", alt: "Tampilan ruang kerja penelitian Skripzy" },
-  class: { file: "/products/class.webp", alt: "Tampilan situs Nalaro Class" },
-  enveely: { file: "/products/enveely.webp", alt: "Pilihan desain undangan pada katalog Enveely" },
-  store: { file: "/products/store.webp", alt: "Etalase demo Nalaro Fashion di Nalaro Store" },
+import MotionPreview from "./MotionPreview.astro";
+const previews = {
+  skripzy: "Tampilan ruang kerja penelitian Skripzy",
+  class: "Tampilan pembelajaran di Nalaro Class",
+  enveely: "Pilihan desain undangan pada katalog Enveely",
+  store: "Etalase demo Nalaro Fashion di Nalaro Store",
 };
+function hasMotion(slug: string): slug is keyof typeof previews {
+  return Object.hasOwn(previews, slug);
+}
 ---
 <section id="products" class="editorial-products section-surface" aria-labelledby="products-title">
   <div class="container editorial-section">
@@ -16,15 +20,10 @@ const previews: Record<string, { file: string; alt: string; motion?: `/products/
         <article id={`product-${product.slug}`} class="editorial-product">
           <h3>{product.name}</h3>
           <p>{product.description}</p>
-          {previews[product.slug] && <figure class="editorial-product-frame" data-product-media data-motion-src={previews[product.slug].motion}>
-            <img src={previews[product.slug].file} alt={previews[product.slug].alt} width="800" height="450" loading="lazy" decoding="async" />
-            {previews[product.slug].motion && <button class="product-motion-toggle" type="button" data-product-motion data-preview-title={`Preview ${product.name}`} aria-label={`Putar preview ${product.name}`} hidden>▶</button>}
-          </figure>}
+          {hasMotion(product.slug) && <MotionPreview clip={product.slug} title={`preview ${product.name}`} alt={previews[product.slug]} class="editorial-product-frame" />}
           {product.url && <a class="text-link" href={product.url} target="_blank" rel="noopener noreferrer">Buka {product.name}<Arrow direction="up-right" size={14} /></a>}
         </article>
       ))}
     </div>
   </div>
 </section>
-
-<script>import "../../scripts/product-motion";</script>
