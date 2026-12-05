@@ -8,11 +8,12 @@ import bodyFont from "@fontsource-variable/instrument-sans/files/instrument-sans
 
 interface Props { title?: string; description?: string; noindex?: boolean; }
 const {
-  title = "Nalaro Digital - Bangun solusi digital sesuai kebutuhanmu",
+  title = site.metaTitle,
   description = site.description,
   noindex = false,
 } = Astro.props;
-const brandName = "Nalaro Digital";
+const brandName = site.name;
+const socialProfiles = Object.values(site.social).filter(Boolean);
 const cleanPath = Astro.url.pathname.replace(/\/+$/, "");
 const canonicalPath = cleanPath === "" ? "/" : cleanPath + "/";
 const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site).toString() : undefined;
@@ -25,16 +26,18 @@ const schemaGraph: Record<string, unknown>[] = [
     "@type": "Organization",
     "@id": orgId,
     name: brandName,
+    alternateName: site.alternateName,
     url: rootUrl,
-    logo: { "@type": "ImageObject", url: new URL(site.logo, rootUrl).toString() },
+    logo: { "@type": "ImageObject", url: new URL(site.organizationLogo, rootUrl).toString(), width: 512, height: 512 },
     description: site.description,
     email: site.email,
-    sameAs: Object.values(site.social).filter(Boolean),
+    ...(socialProfiles.length ? { sameAs: socialProfiles } : {}),
   },
   {
     "@type": "WebSite",
     "@id": websiteId,
     name: brandName,
+    alternateName: site.alternateName,
     url: rootUrl,
     inLanguage: "id-ID",
     publisher: { "@id": orgId },
@@ -64,6 +67,7 @@ if (canonicalPath === "/") {
         name: product.name,
         description: product.description,
         url: product.url,
+        publisher: { "@id": orgId },
       },
     })),
   });
@@ -91,11 +95,7 @@ const schema = { "@context": "https://schema.org", "@graph": schemaGraph };
     {canonicalUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href={site.favicon} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />

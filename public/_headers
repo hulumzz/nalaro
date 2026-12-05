@@ -11,7 +11,16 @@
   Cache-Control: public, max-age=604800
 
 /favicon*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/android-chrome-*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/site.webmanifest
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /motion/*
   X-Robots-Tag: noindex
