@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import sharp from "sharp";
 
 const dist = "dist";
 const canonicalRoutes = [
@@ -24,6 +25,15 @@ for (const [route, filename] of canonicalRoutes) {
   console.log("SEO OK:", route);
 }
 const homepage = await read("index.html");
+const expectedTitle = "Nalaro Digital - Bikin Website & Aplikasi untuk Bisnismu";
+const expectedDescription = "Nalaro Digital membuat website, aplikasi, sistem informasi, dan produk SaaS untuk bisnis, UMKM, institusi, serta komunitas. Konsultasikan proyekmu.";
+assert.equal(homepage.match(/<title>(.*?)<\/title>/s)?.[1].replace(/&amp;/g, "&"), expectedTitle);
+assert.ok(homepage.includes(`name="description" content="${expectedDescription}"`));
+assert.equal((homepage.match(/<link\s+rel="icon"(?=\s|>)/g) || []).length, 1, "Use one unambiguous search favicon");
+const manifest = JSON.parse(await read("site.webmanifest"));
+assert.equal(manifest.name, "Nalaro Digital");
+assert.equal(manifest.short_name, "Nalaro");
+assert.equal(manifest.description, expectedDescription);
 for (const value of [storeUrl, "https://class.nalaro.digital", "business@nalaro.digital", "untuk bisnismu", "https://skripzy.id/"]) {
   assert.ok(homepage.includes(value), "Missing home content: " + value);
 }
@@ -32,11 +42,34 @@ const favicon = await readFile(join(dist, "favicon-96x96.png"));
 assert.ok(favicon.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")), "Expected a PNG favicon");
 assert.equal(favicon.readUInt32BE(16), 96);
 assert.equal(favicon.readUInt32BE(20), 96);
+for (const [file, size] of [["favicon-96x96.png", 96], ["android-chrome-512x512.png", 512], ["favicon-32x32.png", 32], ["favicon-16x16.png", 16]]) {
+  const { data, info } = await sharp(join(dist, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width, size, file);
+  assert.equal(info.height, size, file);
+  let dark = 0, light = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    assert.equal(data[i + 3], 255, `${file}: transparent pixel`);
+    if (Math.max(data[i], data[i + 1], data[i + 2]) < 48) dark++;
+    if (Math.min(data[i], data[i + 1], data[i + 2]) > 220) light++;
+  }
+  assert.ok(dark > size * size * 0.2 && light > size * size * 0.1, `${file}: insufficient contrast`);
+}
 assert.equal((homepage.match(/href="https:\/\/skripzy\.id\/"/g) || []).length, 2,
   "Product and footer must both link to Skripzy");
 assert.equal(homepage.split(`href="${storeUrl}"`).length - 1, 2,
   "Product and footer must both link directly to Nalaro Store");
 const homeSchema = JSON.parse(homepage.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)?.[1]);
+const org = homeSchema["@graph"].find(node => node["@type"] === "Organization");
+const website = homeSchema["@graph"].find(node => node["@type"] === "WebSite");
+for (const node of [org, website]) {
+  assert.equal(node.name, "Nalaro Digital");
+  assert.equal(node.alternateName, "Nalaro");
+}
+assert.equal(org.logo.url, "https://nalaro.digital/android-chrome-512x512.png");
+assert.equal(website.publisher["@id"], org["@id"]);
+for (const { item } of homeSchema["@graph"].find(node => node["@type"] === "ItemList").itemListElement) {
+  assert.equal(item.publisher["@id"], org["@id"]);
+}
 const storeItem = homeSchema["@graph"].find(node => node["@type"] === "ItemList")
   ?.itemListElement.find(({ item }) => item.name === "Nalaro Store")?.item;
 assert.equal(storeItem?.url, storeUrl, "Store schema URL must match the visible links");
