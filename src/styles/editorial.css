@@ -142,3 +142,29 @@
   .project-case{grid-template-columns:minmax(0,.74fr) minmax(0,2fr);align-items:center}
   .project-case .motion-preview{width:min(100%,770px,92svh);justify-self:end}
 }
+
+/* A pixel display face for the homepage's short, high-level marks only. */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("/fonts/jersey-10/jersey-10-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+#hero-title, #products-title, #about-title, .editorial-footer-mark .footer-wordmark-text {
+  font-family: "Jersey 10", var(--font-display), sans-serif;
+  font-weight: 400;
+  font-stretch: normal;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+#hero-title { font-size: clamp(43px, 6.35vw, 93px); }
+#products-title, #about-title { font-size: clamp(39px, 5vw, 70px); line-height: .98; }
+.editorial-footer-mark .footer-wordmark-text { letter-spacing: .015em; }
+@media (min-width: 761px) and (max-width: 950px) {
+  #hero-title { font-size: clamp(37px, 5.7vw, 53px); }
+}
+@media (max-width: 760px) {
+  #hero-title { font-size: clamp(37px, 11.1vw, 72px); }
+  #products-title, #about-title { font-size: clamp(36px, 9.8vw, 58px); }
+}
