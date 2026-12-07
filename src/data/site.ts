@@ -7,7 +7,7 @@ export const site = {
   organizationLogo: "/android-chrome-512x512.png",
   tagline: "Digital Product Studio",
   headline: "Solusi digital untuk bisnismu.",
-  subheadline: "Kami membuat website untuk usaha, aplikasi untuk tim, dan sistem untuk pekerjaan yang masih ditangani manual.",
+  subheadline: "Nalaro membuat website, aplikasi, dan sistem untuk usaha, tim, dan komunitas.",
   description: "Nalaro Digital membuat website, aplikasi, sistem informasi, dan produk SaaS untuk bisnis, UMKM, institusi, serta komunitas. Konsultasikan proyekmu.",
   closing: "Build better experiences.",
   domain: configured(import.meta.env.PUBLIC_SITE_URL) || "https://nalaro.digital",
