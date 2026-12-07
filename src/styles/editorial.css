@@ -151,20 +151,25 @@
   font-weight: 400;
   font-display: swap;
 }
-#hero-title, #products-title, #about-title, .editorial-footer-mark .footer-wordmark-text {
+#hero-title, #products-title, #about-title {
   font-family: "Jersey 10", var(--font-display), sans-serif;
   font-weight: 400;
   font-stretch: normal;
   font-synthesis: none;
   letter-spacing: 0;
 }
-#hero-title { font-size: clamp(43px, 6.35vw, 93px); }
+#hero-title { font-size: clamp(46px, 7vw, 102px); line-height: .79; }
 #products-title, #about-title { font-size: clamp(39px, 5vw, 70px); line-height: .98; }
-.editorial-footer-mark .footer-wordmark-text { letter-spacing: .015em; }
+.editorial-footer-mark .footer-wordmark-text {
+  font-family: var(--font-display);
+  font-weight: 790;
+  font-stretch: normal;
+  letter-spacing: -.046em;
+}
 @media (min-width: 761px) and (max-width: 950px) {
-  #hero-title { font-size: clamp(37px, 5.7vw, 53px); }
+  #hero-title { font-size: clamp(39px, 6.05vw, 56px); }
 }
 @media (max-width: 760px) {
-  #hero-title { font-size: clamp(37px, 11.1vw, 72px); }
+  #hero-title { font-size: clamp(39px, 11.55vw, 77px); line-height: .82; }
   #products-title, #about-title { font-size: clamp(36px, 9.8vw, 58px); }
 }
