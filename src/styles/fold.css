@@ -4,19 +4,25 @@
 .fold-sheet { position: relative; background: var(--color-ink); }
 .fold-surface .fold-sheet { background: var(--color-ink-2); }
 .fold-accent .fold-sheet { background: var(--color-flare); }
-/* Full-width grid for the hero sheet only, refined toward the next section. */
+/* Full-width texture on selected sheets; keep content surfaces flat. */
 .fold-grid > .fold-sheet {
   --grid-step: 42px;
   --grid-ink: #c4bdb010;
+  --grid-fade: linear-gradient(180deg, transparent 0 55%, var(--color-ink) 100%);
   background-image:
-    linear-gradient(180deg, transparent 0 55%, var(--color-ink) 100%),
+    var(--grid-fade),
     linear-gradient(90deg, var(--grid-ink) 1px, transparent 1px),
     linear-gradient(180deg, var(--grid-ink) 1px, transparent 1px);
   background-size: 100% 100%, var(--grid-step) var(--grid-step), var(--grid-step) var(--grid-step);
   background-position: 0 0, center top, center top;
 }
+.fold-grid-soft > .fold-sheet {
+  --grid-ink: #c4bdb00b;
+  --grid-fade: linear-gradient(180deg, var(--color-ink) 0%, transparent 19% 66%, var(--color-ink) 100%);
+}
 @media (max-width: 760px) {
   .fold-grid > .fold-sheet { --grid-step: 32px; --grid-ink: #c4bdb00c; }
+  .fold-grid-soft > .fold-sheet { --grid-ink: #c4bdb008; }
 }
 @media (forced-colors: active) {
   .fold-grid > .fold-sheet { background-image: none; }

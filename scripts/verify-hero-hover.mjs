@@ -23,7 +23,7 @@ try {
   const globe = page.locator("[data-hero-globe]");
   const canvas = globe.locator("canvas");
   await canvas.waitFor();
-  const gridSheet = page.locator(".fold-grid > .fold-sheet");
+  const gridSheet = page.locator(".fold-grid:not(.fold-grid-soft) > .fold-sheet");
   assert.equal(await gridSheet.count(), 1);
   const gridStyle = await gridSheet.evaluate(el => ({
     image: getComputedStyle(el).backgroundImage,
@@ -35,7 +35,12 @@ try {
   assert.equal(gridStyle.step, "42px");
   assert.equal(gridStyle.width, gridStyle.viewport, "Grid spans the full hero");
   assert.equal(await globe.evaluate(el => getComputedStyle(el, "::before").content), "none");
-  assert.equal(await page.locator("#products").evaluate(el => getComputedStyle(el.closest(".fold-sheet")).backgroundImage), "none");
+  for (const id of ["solutions", "about"]) {
+    assert.equal(await page.locator("#"+id).evaluate(el => el.closest(".fold-page").classList.contains("fold-grid-soft")), true);
+  }
+  for (const id of ["products", "works", "contact"]) {
+    assert.equal(await page.locator("#"+id).evaluate(el => getComputedStyle(el.closest(".fold-sheet")).backgroundImage), "none");
+  }
   await page.waitForFunction(() => document.querySelector("[data-hero-globe] canvas").dataset.shape === "monitor");
   const box = await canvas.boundingBox();
   const originX = box.width * .27, originY = box.height * .30;
@@ -63,7 +68,7 @@ try {
   await mobile.goto(origin);
   const mobileGlobe = mobile.locator("[data-hero-globe]");
   await mobileGlobe.locator("canvas").waitFor();
-  const mobileGrid = mobile.locator(".fold-grid > .fold-sheet");
+  const mobileGrid = mobile.locator(".fold-grid:not(.fold-grid-soft) > .fold-sheet");
   assert.equal(await mobileGrid.evaluate(el => getComputedStyle(el).getPropertyValue("--grid-step").trim()), "32px");
   assert.match(await mobileGrid.evaluate(el => getComputedStyle(el).backgroundImage), /linear-gradient/);
   const handle = await mobileGlobe.boundingBox();
