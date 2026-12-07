@@ -165,12 +165,13 @@ try {
   assert.notEqual(await pixels(), firstFrame, "Globe particles move");
   await motion.waitForFunction(() => document.querySelector("[data-hero-globe] canvas").dataset.shape === "monitor", null, { timeout: 7000 });
   await motion.waitForFunction(() => document.querySelector("[data-hero-globe] canvas").dataset.shape === "logo", null, { timeout: 7000 });
-  await globe.getByRole("button", { name: "Hentikan animasi globe" }).click();
-  assert.equal(await canvas.isVisible(), false);
+  assert.equal(await globe.getByRole("button").count(), 0, "Hero autoplay has no visible controls");
+  await motion.emulateMedia({ reducedMotion: "reduce" });
+  await canvas.waitFor({ state: "hidden" });
   const stoppedFrame = await pixels();
   await motion.waitForTimeout(250);
-  assert.equal(await pixels(), stoppedFrame, "Stopping releases the animation loop");
-  await globe.getByRole("button", { name: "Putar animasi globe" }).click();
+  assert.equal(await pixels(), stoppedFrame, "Reduced motion releases the animation loop");
+  await motion.emulateMedia({ reducedMotion: "no-preference" });
   await canvas.waitFor({ state: "visible" });
   for (const [width, height] of [[320,568],[360,640],[390,844],[430,932],[1366,768],[1440,900]]) {
     await motion.setViewportSize({width,height});

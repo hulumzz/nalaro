@@ -2,41 +2,33 @@
   <img src="/motion/hero-globe.webp" alt="Globe Nalaro dari susunan titik" width="520" height="520" decoding="async" fetchpriority="high" />
   <div class="hero-globe-glow" aria-hidden="true"></div>
   <canvas aria-hidden="true"></canvas>
-  <button type="button" data-globe-control aria-label="Hentikan animasi globe" hidden>Hentikan animasi</button>
 </figure>
 <script>
   import { createGlobe } from "../../scripts/hero-globe-renderer.js";
 
   const globe = document.querySelector<HTMLElement>("[data-hero-globe]");
-  const control = globe?.querySelector<HTMLButtonElement>("[data-globe-control]");
   const canvas = globe?.querySelector("canvas");
-  if (globe && control && canvas) {
+  if (globe && canvas) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const fineHover = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let renderer: ReturnType<typeof createGlobe>;
     let inView = false;
-    let stopped = false;
 
     function sync() {
-      control!.hidden = reduce.matches;
-      control!.textContent = stopped ? "Putar animasi" : "Hentikan animasi";
-      control!.setAttribute("aria-label", stopped ? "Putar animasi globe" : "Hentikan animasi globe");
-      if (reduce.matches || stopped || !inView || document.hidden || globe!.closest(".fold-covered")) {
+      if (reduce.matches || !inView || document.hidden || globe!.closest(".fold-covered")) {
         renderer?.stop();
         delete globe!.dataset.globeReady;
         return;
       }
       renderer ??= createGlobe(canvas!, () => { globe!.dataset.globeReady = ""; });
-      if (!renderer) { control!.hidden = true; return; }
-      renderer.start();
+      renderer?.start();
     }
 
     function clearPointer() { renderer?.clearPointer(); }
 
     function followPointer(event: PointerEvent) {
-      if (!fineHover.matches || reduce.matches || stopped || !globe!.hasAttribute("data-globe-ready")
-          || (event.pointerType !== "mouse" && event.pointerType !== "pen")
-          || control!.contains(event.target as Node)) {
+      if (!fineHover.matches || reduce.matches || !globe!.hasAttribute("data-globe-ready")
+          || (event.pointerType !== "mouse" && event.pointerType !== "pen")) {
         clearPointer();
         return;
       }
@@ -53,7 +45,6 @@
     fineHover.addEventListener("change", clearPointer);
     window.addEventListener("blur", clearPointer);
 
-    control.addEventListener("click", () => { stopped = !stopped; sync(); });
     reduce.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     document.addEventListener("foldvisibilitychange", sync);
@@ -69,12 +60,6 @@
 .hero-globe-glow{background:radial-gradient(circle at 50% 50%,rgba(76,60,170,.55) 0%,rgba(30,28,90,.28) 38%,rgba(30,28,90,0) 68%);inset:-6%;width:auto;height:auto}
 .hero-globe[data-globe-ready] :is(canvas,.hero-globe-glow){visibility:visible}
 .hero-globe[data-globe-ready] img{opacity:0}
-.hero-globe button:not([hidden]){position:absolute;z-index:1;right:0;bottom:0;display:grid;place-items:center;min-height:44px;min-width:44px;padding-inline:10px;color:#b5b3ad;border-radius:4px;font:500 12px/1 var(--font-body)}
-.hero-globe button:hover,.hero-globe button:focus-visible{color:#fff;background:#ffffff0c}
-.hero-globe button:focus-visible{outline:2px solid var(--color-flare);outline-offset:-3px}
-@media(hover:hover) and (pointer:fine){
-  .hero-globe:not(:hover) button:not(:focus-visible):not([aria-label^="Putar"]){opacity:0}
-}
 @media(max-width:760px){.hero-globe{width:min(100%,318px,39svh)}}
 @media(max-width:760px) and (max-height:690px){.hero-globe{width:min(100%,286px,36svh)}}
 </style>
