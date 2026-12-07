@@ -15,6 +15,7 @@
   const canvas = globe?.querySelector("canvas");
   if (globe && control && canvas) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const fineHover = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let renderer: ReturnType<typeof createGlobe>;
     let inView = false;
     let stopped = false;
@@ -31,6 +32,28 @@
       if (!renderer) { control!.hidden = true; return; }
       renderer.start();
     }
+
+    function clearPointer() { renderer?.clearPointer(); }
+
+    function followPointer(event: PointerEvent) {
+      if (!fineHover.matches || reduce.matches || stopped || !globe!.hasAttribute("data-globe-ready")
+          || (event.pointerType !== "mouse" && event.pointerType !== "pen")
+          || control!.contains(event.target as Node)) {
+        clearPointer();
+        return;
+      }
+      const area = canvas!.getBoundingClientRect();
+      if (area.width && area.height) {
+        renderer?.setPointer((event.clientX - area.left) / area.width, (event.clientY - area.top) / area.height);
+      }
+    }
+
+    globe.addEventListener("pointerenter", followPointer, { passive: true });
+    globe.addEventListener("pointermove", followPointer, { passive: true });
+    globe.addEventListener("pointerleave", clearPointer);
+    globe.addEventListener("pointercancel", clearPointer);
+    fineHover.addEventListener("change", clearPointer);
+    window.addEventListener("blur", clearPointer);
 
     control.addEventListener("click", () => { stopped = !stopped; sync(); });
     reduce.addEventListener("change", sync);

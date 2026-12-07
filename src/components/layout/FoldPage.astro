@@ -1,8 +1,8 @@
 ---
-interface Props { tone?: "default" | "surface" | "accent"; flow?: boolean; }
-const { tone = "default", flow = false } = Astro.props;
+interface Props { tone?: "default" | "surface" | "accent"; flow?: boolean; grid?: boolean | "soft"; }
+const { tone = "default", flow = false, grid = false } = Astro.props;
 ---
-<div class:list={["fold-page", `fold-${tone}`, { "fold-flow": flow }]} data-fold-page>
+<div class:list={["fold-page", `fold-${tone}`, { "fold-flow": flow, "fold-grid": !!grid, "fold-grid-soft": grid === "soft" }]} data-fold-page>
   <div class="fold-sheet">
     <slot />
     <div class="fold-shade" aria-hidden="true"></div>

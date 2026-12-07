@@ -142,3 +142,46 @@
   .project-case{grid-template-columns:minmax(0,.74fr) minmax(0,2fr);align-items:center}
   .project-case .motion-preview{width:min(100%,770px,92svh);justify-self:end}
 }
+
+/* Pixel typography for homepage section titles and primary navigation. */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("/fonts/jersey-10/jersey-10-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+#hero-title,
+.editorial-home :is(#products-title, #solutions-title, #process-title, #about-title, #contact-title),
+.site-header :is(.desktop-nav a, .mobile-nav a, .header-contact, .menu-toggle) {
+  font-family: "Jersey 10", var(--font-display), sans-serif;
+  font-weight: 400;
+  font-stretch: normal;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+#hero-title { font-size: clamp(46px, 7vw, 102px); line-height: .79; }
+#products-title, #about-title { font-size: clamp(39px, 5vw, 70px); line-height: .98; }
+#solutions-title, #process-title, #contact-title {
+  font-size: clamp(39px, 5vw, 70px);
+  line-height: .85;
+  text-wrap: balance;
+}
+.site-header :is(.desktop-nav a, .header-contact, .menu-toggle) {
+  font-size: clamp(20px, 1.6vw, 23px);
+  line-height: 1.12;
+}
+.site-header .mobile-nav a { font-size: 25px; line-height: 1.12; }
+.editorial-footer-mark .footer-wordmark-text {
+  font-family: var(--font-display);
+  font-weight: 790;
+  font-stretch: normal;
+  letter-spacing: -.046em;
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  #hero-title { font-size: clamp(39px, 6.05vw, 56px); }
+}
+@media (max-width: 760px) {
+  #hero-title { font-size: clamp(39px, 11.55vw, 77px); line-height: .82; }
+  #products-title, #solutions-title, #process-title, #about-title, #contact-title { font-size: clamp(36px, 9.8vw, 58px); }
+}
