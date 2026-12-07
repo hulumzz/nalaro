@@ -29,11 +29,12 @@ function build(n){
     const bx=Math.random()*2-1,by=Math.random()*2-1,bz=Math.random()*2-1,bl=Math.hypot(bx,by,bz)||1;
     P.push({sx:Math.sin(ph)*Math.cos(th)*r,sy:Math.cos(ph)*r,sz:Math.sin(ph)*Math.sin(th)*r,
       mx:(m[0]-200)/200,my:(m[1]-200)/200,lx:(l[0]-200)/200,ly:(l[1]-200)/200,tz:(Math.random()-.5)*.08,
-      d:Math.random(),bx:bx/bl,by:by/bl,bz:bz/bl,s:.5+Math.random()*1.1,ph:Math.random()*6.28,c:Math.random()<.07?1:0});
+      hx:0,hy:0,d:Math.random(),bx:bx/bl,by:by/bl,bz:bz/bl,s:.5+Math.random()*1.1,ph:Math.random()*6.28,c:Math.random()<.07?1:0});
   }
   P.sort((a,b)=>a.c-b.c);
 }
 let w=0,h=0,dpr=1,R=0,S=0,last=-Infinity,first,announced=false,raf=null;
+let pointerX=-1,pointerY=-1,pointerActive=false,hoverSettlingUntil=0,previousDraw;
 function size(){
   const b=cv.getBoundingClientRect();if(!b.width)return;
   dpr=Math.min(devicePixelRatio||1,2);w=b.width;h=b.height;
@@ -63,6 +64,13 @@ function draw(ms){
   const ca=Math.cos(ang),sa=Math.sin(ang);
   cv.dataset.shape = sg[0] === sg[1] ? ["globe","monitor","logo"][sg[0]] : "transition";
   const cx=w/2,cy=h/2,fov=R*3.4;
+  // Screen-space influence stays local, even while the artwork changes shape.
+  const px=pointerX*w,py=pointerY*h;
+  const radius=Math.min(86,Math.min(w,h)*.19),radiusSquared=radius*radius;
+  if(pointerActive)hoverSettlingUntil=ms+540;
+  const dt=Math.min(80,ms-(previousDraw??ms-33));
+  previousDraw=ms;
+  const ease=1-Math.exp(-dt/(pointerActive?76:145));
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   let last=-1;
   for(let i=0;i<N;i++){
@@ -76,7 +84,25 @@ function draw(ms){
     const a=(.3+.7*dep)*gl+(1-gl)*.95;
     if(q.c!==last){ctx.fillStyle=col[q.c];last=q.c}
     ctx.globalAlpha=Math.max(.08,Math.min(1,a));
-    ctx.beginPath();ctx.arc(cx+X*sc,cy+Y*sc,q.s*sc*(w<400?.8:1)*(1+(1-gl)*.15),0,6.2832);ctx.fill();
+    const x=cx+X*sc,y=cy+Y*sc;
+    if(pointerActive||q.hx!==0||q.hy!==0){
+      let dx=0,dy=0;
+      if(pointerActive){
+        const rx=x-px,ry=y-py,d2=rx*rx+ry*ry;
+        if(d2<radiusSquared){
+          const distance=Math.sqrt(d2);
+          const falloff=1-distance/radius;
+          const push=radius*.39*falloff*falloff;
+          dx=distance>.01?(rx/distance)*push:q.bx*push;
+          dy=distance>.01?(ry/distance)*push:q.by*push;
+        }
+      }
+      if(pointerActive||ms<hoverSettlingUntil){
+        q.hx+=(dx-q.hx)*ease;
+        q.hy+=(dy-q.hy)*ease;
+      }else{q.hx=0;q.hy=0}
+    }
+    ctx.beginPath();ctx.arc(x+q.hx,y+q.hy,q.s*sc*(w<400?.8:1)*(1+(1-gl)*.15),0,6.2832);ctx.fill();
   }
   ctx.globalAlpha=1;
   if(!announced){announced=true;onReady()}
@@ -86,17 +112,21 @@ function frame(ms){
   if(ms-last>=1000/32){last=ms;draw(ms)}
 }
 return {
+  setPointer(x,y){pointerX=x;pointerY=y;pointerActive=x>=0&&x<=1&&y>=0&&y<=1;},
+  clearPointer(){pointerActive=false;},
   start(){
     if(raf!==null)return;
     size();
     resize.observe(cv);
-    first=undefined;last=-Infinity;announced=false;
+    first=undefined;previousDraw=undefined;last=-Infinity;announced=false;
     raf=requestAnimationFrame(frame);
   },
   stop(){
     if(raf!==null)cancelAnimationFrame(raf);
     raf=null;
     resize.disconnect();
+    pointerActive=false;hoverSettlingUntil=0;
+    for(const q of P){q.hx=0;q.hy=0}
   }
 };
 }
